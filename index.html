@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>النسخة النهائية اونلاين — نظام المناوبات والصلاحيات</title>
+    <title>النسخة النهائية اونلاين — نظام المناوبات والإجازات والصلاحيات</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -150,15 +150,54 @@
             border-color: #ef4444 !important;
         }
 
+        body.printing-leave-report #app-shell > header,
+        body.printing-leave-report #app-shell > main,
+        body.printing-leave-report #emp-modal,
+        body.printing-leave-report #users-modal,
+        body.printing-leave-report #password-modal,
+        body.printing-leave-report #sheets-modal,
+        body.printing-leave-report #leave-request-modal {
+            display: none !important;
+        }
+
+        body.printing-leave-report #leave-report-modal {
+            position: static !important;
+            inset: auto !important;
+            background: #ffffff !important;
+            display: block !important;
+            padding: 0 !important;
+        }
+
+        body.printing-leave-report #leave-report-printable-card {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: none !important;
+            max-width: 100% !important;
+            max-height: none !important;
+        }
+
+        body.printing-leave-report #leave-report-printable-card .no-print-report {
+            display: none !important;
+        }
+
+        body.printing-leave-report #leave-report-printable-card table,
+        body.printing-leave-report #leave-report-printable-card th,
+        body.printing-leave-report #leave-report-printable-card td {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }
+
         @media print {
             .no-print {
                 display: none !important;
             }
-            body {
+            body:not(.printing-leave-report) {
                 background-color: #ffffff !important;
                 color: #000000 !important;
             }
-            #hourly-table {
+            body:not(.printing-leave-report) #hourly-table {
                 min-width: 0 !important;
             }
         }
@@ -175,12 +214,12 @@
                         <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
                     </div>
                     <div>
-                        <h1 class="text-lg sm:text-xl font-black text-white">بوابة الدخول اونلاين — نظام المناوبات</h1>
+                        <h1 class="text-lg sm:text-xl font-black text-white">بوابة الدخول اونلاين — نظام المناوبات والإجازات</h1>
                         <p class="text-xs text-slate-400">تسجيل الدخول باسم المستخدم وكلمة المرور وتطبيق الصلاحيات حسب التصنيف</p>
                     </div>
                 </div>
                 <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
-                    Final Online
+                    Leaves + RBAC
                 </span>
             </div>
 
@@ -192,7 +231,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1.5">اسم المستخدم (Username):</label>
-                    <input type="text" id="login-username-input" required autocomplete="username" placeholder="مثال: adel أو lara أو awwad"
+                    <input type="text" id="login-username-input" required autocomplete="username" placeholder="مثال: adel أو awwad أو lara"
                         class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
                 </div>
 
@@ -222,21 +261,21 @@
                         class="p-2.5 rounded-xl bg-amber-950/30 hover:bg-amber-950/50 border border-amber-500/30 text-right transition cursor-pointer">
                         <div class="font-extrabold text-amber-300">Supervisor (مشرف)</div>
                         <div class="text-[11px] text-slate-300 font-mono">adel / Sup@123</div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">مشاهدة كاملة + تعديل</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">تعديل كامل + اعتماد إجازات</div>
                     </button>
 
                     <button type="button" onclick="fillDemoCredentials('awwad', 'TL@123')"
                         class="p-2.5 rounded-xl bg-sky-950/30 hover:bg-sky-950/50 border border-sky-500/30 text-right transition cursor-pointer">
                         <div class="font-extrabold text-sky-300">Team Leader (قائد فريق)</div>
                         <div class="text-[11px] text-slate-300 font-mono">awwad / TL@123</div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">مشاهدة كاملة (قراءة فقط)</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">كامل الصلاحيات + إجازات + تقارير</div>
                     </button>
 
                     <button type="button" onclick="fillDemoCredentials('lara', 'Agent@123')"
                         class="p-2.5 rounded-xl bg-emerald-950/30 hover:bg-emerald-950/50 border border-emerald-500/30 text-right transition cursor-pointer">
                         <div class="font-extrabold text-emerald-300">Agent (موظف)</div>
                         <div class="text-[11px] text-slate-300 font-mono">lara / Agent@123</div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">دوامه فقط (قراءة فقط)</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">دوامي + تقديم طلب إجازة</div>
                     </button>
                 </div>
             </div>
@@ -274,6 +313,22 @@
                         </button>
                     </div>
 
+                    <button id="btn-request-leave" onclick="openLeaveRequestModal()" class="agent-only px-3.5 py-2 rounded-xl bg-gradient-to-l from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg shadow-amber-600/20 transition cursor-pointer">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                        <span>تقديم طلب إجازة</span>
+                    </button>
+
+                    <button id="btn-leaves-center" onclick="openLeavesCenterModal()" class="manager-only px-3.5 py-2 rounded-xl bg-amber-950/80 hover:bg-amber-900 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-amber-500/40 transition cursor-pointer">
+                        <i data-lucide="clipboard-check" class="w-4 h-4 text-amber-400"></i>
+                        <span>طلبات الإجازات</span>
+                        <span id="pending-leaves-badge" class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black hidden">0</span>
+                    </button>
+
+                    <button id="btn-leave-reports" onclick="openLeaveReportModal()" class="manager-only px-3.5 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 text-emerald-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-emerald-500/40 transition cursor-pointer">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+                        <span>تقرير الإجازات</span>
+                    </button>
+
                     <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold">
                         <i data-lucide="palette" class="w-3.5 h-3.5 text-amber-400"></i>
                         <span class="text-slate-300 hidden sm:inline">السمة:</span>
@@ -284,22 +339,22 @@
                         </select>
                     </div>
 
-                    <button id="btn-add-emp" onclick="openAddEmployeeModal()" class="supervisor-only px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg shadow-sky-600/20 transition cursor-pointer">
+                    <button id="btn-add-emp" onclick="openAddEmployeeModal()" class="manager-only px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg shadow-sky-600/20 transition cursor-pointer">
                         <i data-lucide="user-plus" class="w-4 h-4"></i>
                         <span>إضافة موظف</span>
                     </button>
 
-                    <button id="btn-rebalance" onclick="smartRebalanceShortages()" class="supervisor-only px-3.5 py-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition cursor-pointer">
+                    <button id="btn-rebalance" onclick="smartRebalanceShortages()" class="manager-only px-3.5 py-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition cursor-pointer">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                         <span>إعادة توزيع وسد النقص</span>
                     </button>
 
-                    <button id="btn-manage-users" onclick="openUsersModal()" class="supervisor-only px-3 py-2 rounded-xl bg-amber-950/80 hover:bg-amber-900 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-amber-500/35 transition cursor-pointer" title="إدارة حسابات وكلمات مرور الموظفين">
+                    <button id="btn-manage-users" onclick="openUsersModal()" class="manager-only px-3 py-2 rounded-xl bg-amber-950/80 hover:bg-amber-900 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-amber-500/35 transition cursor-pointer" title="إدارة حسابات وكلمات مرور الموظفين">
                         <i data-lucide="users-cog" class="w-4 h-4 text-amber-400"></i>
                         <span class="hidden md:inline">الحسابات والصلاحيات</span>
                     </button>
 
-                    <button id="btn-sheets-sync" onclick="openSheetsModal()" class="supervisor-only px-3 py-2 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 text-indigo-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-indigo-500/35 transition cursor-pointer" title="ربط أو مزامنة Google Sheets اونلاين">
+                    <button id="btn-sheets-sync" onclick="openSheetsModal()" class="manager-only px-3 py-2 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 text-indigo-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-indigo-500/35 transition cursor-pointer" title="ربط أو مزامنة Google Sheets اونلاين">
                         <i data-lucide="sheet" class="w-4 h-4 text-emerald-400"></i>
                         <span class="hidden md:inline">ربط Sheets</span>
                     </button>
@@ -314,7 +369,7 @@
                         <span class="hidden md:inline">تصدير Excel</span>
                     </button>
 
-                    <button id="btn-reset-default" onclick="resetToDefaultSchedule()" class="supervisor-only px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-rose-500/30 transition cursor-pointer" title="استعادة الجدول الافتراضي الأصلي">
+                    <button id="btn-reset-default" onclick="resetToDefaultSchedule()" class="manager-only px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-rose-500/30 transition cursor-pointer" title="استعادة الجدول الافتراضي الأصلي">
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                         <span class="hidden lg:inline">استعادة الافتراضي</span>
                     </button>
@@ -385,13 +440,14 @@
                 </div>
             </section>
 
-            <section id="agent-personal-card" class="hidden rounded-2xl bg-slate-900/95 border border-emerald-500/30 p-4 no-print">
+            <!-- Agent Personal Schedule + My Leave Requests Card -->
+            <section id="agent-personal-card" class="hidden rounded-2xl bg-slate-900/95 border border-emerald-500/30 p-4 space-y-3 no-print">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <div class="text-xs text-emerald-300 font-bold">جدول دوامي الشخصي (عرض خاص بالموظف - Agent)</div>
+                        <div class="text-xs text-emerald-300 font-bold">جدول دوامي الشخصي وطلبات الإجازات (Agent)</div>
                         <h2 id="agent-personal-title" class="text-lg font-black text-white mt-0.5"></h2>
                     </div>
-                    <div class="flex flex-wrap items-center gap-4 text-xs">
+                    <div class="flex flex-wrap items-center gap-3 text-xs">
                         <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
                             <span class="text-slate-400">ساعات اليوم: </span>
                             <span id="agent-day-hours" class="font-black text-emerald-300">0 س</span>
@@ -404,7 +460,16 @@
                             <span class="text-slate-400">حالة اليوم: </span>
                             <span id="agent-day-status" class="font-black text-amber-300">---</span>
                         </div>
+                        <button onclick="openLeaveRequestModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                            <span>تقديم طلب إجازة</span>
+                        </button>
                     </div>
+                </div>
+
+                <div id="agent-my-leaves-box" class="border-t border-slate-800 pt-3 space-y-2 text-xs">
+                    <div class="font-extrabold text-slate-300">طلباتي المقدمة للمشرف المباشر:</div>
+                    <div id="agent-my-leaves-list" class="space-y-1.5"></div>
                 </div>
             </section>
 
@@ -422,21 +487,21 @@
                 <div id="day-tabs-container" class="flex flex-wrap items-center gap-1.5"></div>
 
                 <div id="targets-and-filter-bar" class="flex flex-wrap items-center gap-3 text-xs">
-                    <div class="supervisor-only flex items-center gap-1.5 bg-slate-950 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">
+                    <div class="manager-only flex items-center gap-1.5 bg-slate-950 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">
                         <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>
                         <span class="text-slate-300 font-bold">افتراضي A (08-16):</span>
                         <input type="number" id="min-hour-A" value="11" min="0" max="35" onchange="applyDefaultHourlyTargets()"
                             class="w-11 bg-slate-900 border border-slate-700 rounded text-center font-bold text-emerald-300 py-0.5 focus:outline-none">
                     </div>
 
-                    <div class="supervisor-only flex items-center gap-1.5 bg-slate-950 border border-sky-500/30 px-2.5 py-1.5 rounded-xl">
+                    <div class="manager-only flex items-center gap-1.5 bg-slate-950 border border-sky-500/30 px-2.5 py-1.5 rounded-xl">
                         <span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>
                         <span class="text-slate-300 font-bold">افتراضي B (16-00):</span>
                         <input type="number" id="min-hour-B" value="11" min="0" max="35" onchange="applyDefaultHourlyTargets()"
                             class="w-11 bg-slate-900 border border-slate-700 rounded text-center font-bold text-sky-300 py-0.5 focus:outline-none">
                     </div>
 
-                    <div class="supervisor-only flex items-center gap-1.5 bg-slate-950 border border-purple-500/30 px-2.5 py-1.5 rounded-xl">
+                    <div class="manager-only flex items-center gap-1.5 bg-slate-950 border border-purple-500/30 px-2.5 py-1.5 rounded-xl">
                         <span class="w-2.5 h-2.5 rounded-sm bg-purple-400"></span>
                         <span class="text-slate-300 font-bold">افتراضي C (00-08 + مشرف):</span>
                         <input type="number" id="min-hour-C" value="3" min="0" max="35" onchange="applyDefaultHourlyTargets()"
@@ -460,12 +525,13 @@
                     </span>
                     <div id="shortage-badges" class="flex flex-wrap gap-1.5"></div>
                 </div>
-                <button onclick="smartRebalanceShortages()" class="supervisor-only px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                <button onclick="smartRebalanceShortages()" class="manager-only px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition cursor-pointer">
                     <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
                     <span>إعادة توزيع الموظفين لسد النقص</span>
                 </button>
             </section>
 
+            <!-- VIEW 1: 24-HOUR DETAILED DAILY GRID -->
             <section id="hourly-view-section" dir="ltr" class="rounded-xl bg-white text-slate-900 border border-slate-300 shadow-2xl overflow-hidden">
                 <div class="w-full overflow-x-auto">
                     <table id="hourly-table" dir="ltr" class="w-full border-collapse text-center text-[8px] md:text-[9px] xl:text-[10px]">
@@ -476,6 +542,7 @@
                 </div>
             </section>
 
+            <!-- VIEW 2: WEEKLY OVERVIEW MATRIX -->
             <section id="weekly-view-section" class="hidden rounded-3xl bg-slate-900/95 border border-slate-800 shadow-2xl overflow-hidden">
                 <div class="overflow-x-auto max-w-full">
                     <table class="w-full border-collapse text-center text-xs sm:text-sm">
@@ -486,6 +553,7 @@
                 </div>
             </section>
 
+            <!-- Legend & Quick Guide -->
             <section class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400 no-print">
                 <div class="flex flex-wrap items-center gap-4">
                     <span class="font-bold text-slate-200">دليل الألوان:</span>
@@ -499,6 +567,175 @@
             </section>
 
         </main>
+    </div>
+
+    <!-- MODAL: AGENT SUBMIT LEAVE REQUEST -->
+    <div id="leave-request-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="calendar-plus" class="w-5 h-5 text-amber-400"></i>
+                    <span>تقديم طلب إجازة للمشرف المباشر</span>
+                </h3>
+                <button onclick="closeLeaveRequestModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">يوم الإجازة في الجدول:</label>
+                        <select id="leave-day-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
+                            <option value="6">السبت (Saturday)</option>
+                            <option value="0">الأحد (Sunday)</option>
+                            <option value="1">الاثنين (Monday)</option>
+                            <option value="2">الثلاثاء (Tuesday)</option>
+                            <option value="3">الأربعاء (Wednesday)</option>
+                            <option value="4">الخميس (Thursday)</option>
+                            <option value="5">الجمعة (Friday)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">تاريخ الإجازة (للتقارير):</label>
+                        <input type="date" id="leave-date-input" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">نوع الإجازة:</label>
+                        <select id="leave-type-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
+                            <option value="إجازة سنوية">إجازة سنوية</option>
+                            <option value="إجازة مرضية">إجازة مرضية</option>
+                            <option value="إجازة اضطرارية">إجازة اضطرارية</option>
+                            <option value="إجازة بدون راتب">إجازة بدون راتب</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">المشرف المباشر:</label>
+                        <select id="leave-supervisor-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-amber-300 font-bold">
+                            <option value="Adel">Adel (Supervisor)</option>
+                            <option value="Said">Said (Supervisor)</option>
+                            <option value="Hindi">Hindi (Supervisor)</option>
+                            <option value="Amjad">Amjad (Team Leader)</option>
+                            <option value="Fadi">Fadi (Team Leader)</option>
+                            <option value="Awwad">Awwad (Team Leader)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">سبب / ملاحظات الإجازة:</label>
+                    <textarea id="leave-reason-input" rows="2" placeholder="اكتب سبباً مختصراً للإجازة..."
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-white"></textarea>
+                </div>
+
+                <div class="rounded-xl bg-amber-950/30 border border-amber-500/30 p-2.5 text-[11px] text-amber-200">
+                    بمجرد موافقة المشرف المباشر على الطلب، يتم حذف اسمك وساعاتك تلقائياً من جدول دوام ذلك اليوم وإضافتك إلى إجازات اليوم (Off).
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button onclick="closeLeaveRequestModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">إلغاء</button>
+                <button onclick="submitLeaveRequest()" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold cursor-pointer">إرسال الطلب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: MANAGER / TEAM LEADER LEAVE REQUESTS APPROVAL CENTER -->
+    <div id="leaves-center-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="clipboard-check" class="w-5 h-5 text-amber-400"></i>
+                    <span>إدارة طلبات الإجازات واعتماد المشرف المباشر</span>
+                </h3>
+                <button onclick="closeLeavesCenterModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="leaves-requests-list" class="overflow-y-auto space-y-2.5 text-xs pr-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: PRINTABLE LEAVE REPORT (DAILY / WEEKLY / MONTHLY) -->
+    <div id="leave-report-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="leave-report-printable-card" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-5xl w-full p-6 space-y-4 shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400 no-print-report"></i>
+                        <span id="leave-report-heading">تقرير الإجازات — جاهز للطباعة</span>
+                    </h3>
+                    <p id="leave-report-meta" class="text-xs text-slate-400 mt-0.5"></p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 no-print-report">
+                    <div class="flex items-center bg-slate-950 border border-slate-700 rounded-xl p-1 text-xs">
+                        <button id="btn-rep-daily" onclick="setLeaveReportPeriod('DAILY')" class="px-3 py-1.5 rounded-lg font-extrabold bg-emerald-600 text-white cursor-pointer">يومي</button>
+                        <button id="btn-rep-weekly" onclick="setLeaveReportPeriod('WEEKLY')" class="px-3 py-1.5 rounded-lg font-extrabold text-slate-400 hover:text-white cursor-pointer">أسبوعي</button>
+                        <button id="btn-rep-monthly" onclick="setLeaveReportPeriod('MONTHLY')" class="px-3 py-1.5 rounded-lg font-extrabold text-slate-400 hover:text-white cursor-pointer">شهري</button>
+                    </div>
+
+                    <select id="leave-report-status-filter" onchange="renderLeaveReport()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-200">
+                        <option value="APPROVED">المعتمدة فقط (Approved)</option>
+                        <option value="ALL">جميع الحالات (معتمد / قيد الانتظار / مرفوض)</option>
+                        <option value="PENDING">قيد الانتظار (Pending)</option>
+                    </select>
+
+                    <button onclick="exportLeaveReportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700 cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>تصدير CSV</span>
+                    </button>
+
+                    <button onclick="printLeaveReport()" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>طباعة التقرير</span>
+                    </button>
+
+                    <button onclick="closeLeaveReportModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-xs">
+                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3">
+                    <div class="text-slate-400 font-bold">إجمالي السجلات المعروضة</div>
+                    <div id="rep-kpi-total" class="text-lg font-black text-sky-400 mt-0.5">0</div>
+                </div>
+                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3">
+                    <div class="text-slate-400 font-bold">إجازات معتمدة ومخصومة من الدوام</div>
+                    <div id="rep-kpi-approved" class="text-lg font-black text-emerald-400 mt-0.5">0</div>
+                </div>
+                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3">
+                    <div class="text-slate-400 font-bold">ساعات الدوام المحذوفة</div>
+                    <div id="rep-kpi-removed-hours" class="text-lg font-black text-amber-300 mt-0.5">0 س</div>
+                </div>
+            </div>
+
+            <div class="overflow-auto flex-grow rounded-2xl border border-slate-800 bg-slate-950/60">
+                <table class="w-full border-collapse text-right text-xs">
+                    <thead class="bg-slate-950 text-slate-300 border-b border-slate-800 sticky top-0">
+                        <tr>
+                            <th class="px-3 py-2.5 font-extrabold">#</th>
+                            <th class="px-3 py-2.5 font-extrabold">الموظف</th>
+                            <th class="px-3 py-2.5 font-extrabold">الشفت</th>
+                            <th class="px-3 py-2.5 font-extrabold">يوم الأسبوع</th>
+                            <th class="px-3 py-2.5 font-extrabold">التاريخ</th>
+                            <th class="px-3 py-2.5 font-extrabold">نوع الإجازة</th>
+                            <th class="px-3 py-2.5 font-extrabold">المشرف المباشر</th>
+                            <th class="px-3 py-2.5 font-extrabold">الساعات المحذوفة</th>
+                            <th class="px-3 py-2.5 font-extrabold">الحالة</th>
+                            <th class="px-3 py-2.5 font-extrabold">السبب</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leave-report-tbody" class="divide-y divide-slate-800/70"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL: ADD / EDIT EMPLOYEE -->
@@ -606,7 +843,7 @@
         </div>
     </div>
 
-    <!-- MODAL: USER ACCOUNTS & PASSWORDS (SUPERVISOR ONLY) -->
+    <!-- MODAL: USER ACCOUNTS & PASSWORDS -->
     <div id="users-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -623,9 +860,9 @@
                 <input type="text" id="new-acc-username" placeholder="اسم المستخدم" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
                 <input type="text" id="new-acc-password" placeholder="كلمة المرور" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
                 <select id="new-acc-role" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
-                    <option value="Agent">Agent (دوامه فقط)</option>
-                    <option value="Team Leader">Team Leader (كامل الجدول)</option>
-                    <option value="Supervisor">Supervisor (كامل + تعديل)</option>
+                    <option value="Agent">Agent (دوامه + طلب إجازة)</option>
+                    <option value="Team Leader">Team Leader (كامل الصلاحيات)</option>
+                    <option value="Supervisor">Supervisor (كامل الصلاحيات)</option>
                 </select>
                 <button onclick="addOrUpdateAccount()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-2 cursor-pointer">
                     حفظ الحساب
@@ -665,7 +902,7 @@
         </div>
     </div>
 
-    <!-- MODAL: GOOGLE SHEETS SYNC (SUPERVISOR ONLY) -->
+    <!-- MODAL: GOOGLE SHEETS SYNC -->
     <div id="sheets-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -678,7 +915,7 @@
                 </button>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">
-                أدخل رابط Web App المنشور من Google Apps Script لحفظ الجداول والموظفين في Google Sheets اونلاين أو سحب التحديثات الفورية.
+                أدخل رابط Web App المنشور من Google Apps Script لحفظ الجداول والموظفين وطلبات الإجازات اونلاين أو سحب التحديثات الفورية.
             </p>
             <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1.5">رابط Apps Script Web App (/exec):</label>
@@ -705,6 +942,7 @@
         const LOCAL_STORAGE_KEY = 'smart_shift_online_final_state';
         const ACCOUNTS_STORAGE_KEY = 'smart_shift_online_final_accounts';
         const SESSION_STORAGE_KEY = 'smart_shift_online_final_session';
+        const LEAVES_STORAGE_KEY = 'smart_shift_online_leave_requests';
         const APPS_SCRIPT_URL_KEY = 'smart_shift_apps_script_url';
         const THEME_STORAGE_KEY = 'smart_shift_theme_name';
 
@@ -888,14 +1126,20 @@
 
         let employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
         let accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+        let leaveRequests = [];
+        let leaveReportPeriod = 'DAILY';
         let currentSession = null;
         let activeDayIndex = 6;
         let viewMode = 'HOURLY';
         let dailySupervisors = {};
         let hourlyRequiredTargets = {};
 
+        function isManager() {
+            return currentSession && (currentSession.role === 'Supervisor' || currentSession.role === 'Team Leader');
+        }
+
         function isSupervisor() {
-            return currentSession && currentSession.role === 'Supervisor';
+            return isManager();
         }
 
         function isAgentOnly() {
@@ -903,7 +1147,7 @@
         }
 
         function canSeeFullSchedule() {
-            return currentSession && (currentSession.role === 'Supervisor' || currentSession.role === 'Team Leader');
+            return isManager();
         }
 
         function loadAccounts() {
@@ -924,6 +1168,39 @@
             try {
                 localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
             } catch (e) {}
+        }
+
+        function loadLeaveRequests() {
+            try {
+                const raw = localStorage.getItem(LEAVES_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        leaveRequests = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+            leaveRequests = [];
+        }
+
+        function saveLeaveRequests() {
+            try {
+                localStorage.setItem(LEAVES_STORAGE_KEY, JSON.stringify(leaveRequests));
+            } catch (e) {}
+            updatePendingLeavesBadge();
+        }
+
+        function updatePendingLeavesBadge() {
+            const badge = document.getElementById('pending-leaves-badge');
+            if (!badge) return;
+            const pendingCount = leaveRequests.filter(r => r.status === 'PENDING').length;
+            if (pendingCount > 0) {
+                badge.textContent = pendingCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
         }
 
         function fillDemoCredentials(u, p) {
@@ -1005,11 +1282,15 @@
             document.getElementById('login-gate').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
 
-            const supView = isSupervisor();
+            const mgrView = isManager();
             const agentView = isAgentOnly();
 
-            document.querySelectorAll('.supervisor-only').forEach(el => {
-                el.classList.toggle('hidden', !supView);
+            document.querySelectorAll('.manager-only').forEach(el => {
+                el.classList.toggle('hidden', !mgrView);
+            });
+
+            document.querySelectorAll('.agent-only').forEach(el => {
+                el.classList.toggle('hidden', !agentView);
             });
 
             document.querySelectorAll('.full-view-only').forEach(el => {
@@ -1036,36 +1317,424 @@
 
             userBadge.textContent = `${currentSession.employeeName} (${currentSession.username})`;
 
-            if (supView) {
-                roleBadge.textContent = 'Supervisor — صلاحية كاملة وتعديل';
+            if (currentSession.role === 'Supervisor') {
+                roleBadge.textContent = 'Supervisor — صلاحيات كاملة + إجازات وتقارير';
                 roleBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-                scopeDesc.textContent = 'يمكنك مشاهدة الجدول كاملاً وتعديل الساعات والمشرفين والموظفين وإعادة التوزيع والمزامنة.';
-                permText.textContent = 'وضع المشرف (Supervisor): يمكنك النقر على أي خلية ساعة لتبديلها أو تعديل بيانات الموظفين وحسابات الدخول.';
-                permPill.textContent = 'تعديل مفعل';
+                scopeDesc.textContent = 'صلاحية كاملة لتعديل الساعات والموظفين واعتماد الإجازات وإصدار التقارير اليومية والأسبوعية والشهرية.';
+                permText.textContent = 'وضع المشرف (Supervisor): يمكنك تعديل الخلايا والموظفين واعتماد أو رفض طلبات الإجازات وطباعة التقارير.';
+                permPill.textContent = 'صلاحيات كاملة';
                 permPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300';
-                footerHint.textContent = 'صلاحية Supervisor: تعديل مباشر للخلايا والموظفين والمزامنة السحابية.';
+                footerHint.textContent = 'صلاحية Supervisor: تعديل كامل + اعتماد الإجازات + تقارير قابلة للطباعة.';
             } else if (currentSession.role === 'Team Leader') {
-                roleBadge.textContent = 'Team Leader — مشاهدة كاملة (قراءة فقط)';
+                roleBadge.textContent = 'Team Leader — جميع الصلاحيات مفعّلة';
                 roleBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40';
-                scopeDesc.textContent = 'يمكنك مشاهدة الجدول اليومي والأسبوعي كاملاً والإحصائيات، مع قفل التعديل وحصره بالمشرف (Supervisor).';
-                permText.textContent = 'وضع قائد فريق (Team Leader): يمكنك استعراض كامل الجدول وتصديره، بينما التعديل متاح للمشرف (Supervisor) فقط.';
-                permPill.textContent = 'قراءة فقط';
+                scopeDesc.textContent = 'تم فتح جميع الصلاحيات لقائد الفريق: تعديل الجدول، إضافة/تعديل الموظفين، اعتماد الإجازات، وإصدار التقارير.';
+                permText.textContent = 'وضع قائد فريق (Team Leader): جميع الصلاحيات مفتوحة لك تماماً كالمشرف (تعديل الساعات، إدارة الموظفين، اعتماد الإجازات، والتقارير).';
+                permPill.textContent = 'كل الصلاحيات مفتوحة';
                 permPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/20 text-sky-300';
-                footerHint.textContent = 'صلاحية Team Leader: عرض كامل للجدول بدون تعديل.';
+                footerHint.textContent = 'صلاحية Team Leader: تحكم كامل بالجدول والإجازات والتقارير.';
             } else {
-                roleBadge.textContent = 'Agent — دوامه فقط (قراءة فقط)';
+                roleBadge.textContent = 'Agent — دوامي + تقديم طلب إجازة';
                 roleBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-                scopeDesc.textContent = 'يظهر لك جدول دوامك وساعاتك فقط حسب تصنيف حسابك (Agent) بصلاحية عرض فقط.';
-                permText.textContent = 'وضع موظف (Agent): يعرض جدول دوامك الشخصي وساعاتك فقط دون إمكانية التعديل أو الاطلاع على جداول بقية الموظفين.';
-                permPill.textContent = 'دوامي فقط • قراءة فقط';
+                scopeDesc.textContent = 'يمكنك عرض جدول دوامك وتقديم طلب إجازة لمشرفك المباشر ليتم حذفك تلقائياً من يوم الدوام بعد الموافقة.';
+                permText.textContent = 'وضع موظف (Agent): يعرض دوامك فقط ويتيح تقديم طلب إجازة؛ وعند اعتمادها من المشرف المباشر تُحذف ساعاتك من ذلك اليوم.';
+                permPill.textContent = 'دوامي + طلب إجازة';
                 permPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300';
-                footerHint.textContent = 'صلاحية Agent: عرض الدوام الشخصي فقط.';
+                footerHint.textContent = 'صلاحية Agent: متابعة الدوام وتقديم طلبات الإجازة.';
             }
 
+            updatePendingLeavesBadge();
             switchViewMode(viewMode);
             renderDayTabs();
             renderActiveView();
             if (window.lucide) lucide.createIcons();
+        }
+
+        function findCurrentAgentEmployee() {
+            if (!currentSession) return null;
+            return employees.find(e => e.name.toLowerCase() === currentSession.employeeName.toLowerCase()) ||
+                employees.find(e => e.name.toLowerCase() === currentSession.username.toLowerCase()) || null;
+        }
+
+        function openLeaveRequestModal() {
+            if (!currentSession) return;
+            document.getElementById('leave-day-select').value = String(activeDayIndex);
+            const todayStr = new Date().toISOString().slice(0, 10);
+            document.getElementById('leave-date-input').value = todayStr;
+            document.getElementById('leave-reason-input').value = '';
+
+            const sups = dailySupervisors[activeDayIndex] || [];
+            const suggestedSup = sups[0] || 'Adel';
+            const supSel = document.getElementById('leave-supervisor-select');
+            if (Array.from(supSel.options).some(o => o.value === suggestedSup)) {
+                supSel.value = suggestedSup;
+            }
+
+            document.getElementById('leave-request-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeLeaveRequestModal() {
+            document.getElementById('leave-request-modal').classList.add('hidden');
+        }
+
+        function submitLeaveRequest() {
+            if (!currentSession) return;
+            const emp = findCurrentAgentEmployee();
+            const empName = emp ? emp.name : currentSession.employeeName;
+            const empShift = emp ? emp.shift : 'A';
+            const dayIdx = parseInt(document.getElementById('leave-day-select').value, 10);
+            const dateStr = document.getElementById('leave-date-input').value || new Date().toISOString().slice(0, 10);
+            const leaveType = document.getElementById('leave-type-select').value;
+            const directSupervisor = document.getElementById('leave-supervisor-select').value;
+            const reason = document.getElementById('leave-reason-input').value.trim() || '---';
+
+            const currentDayHours = emp && emp.hourly[dayIdx]
+                ? emp.hourly[dayIdx].filter(h => h !== null).length
+                : 0;
+
+            const newReq = {
+                id: 'LR-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                employeeName: empName,
+                shift: empShift,
+                dayIndex: dayIdx,
+                date: dateStr,
+                leaveType,
+                directSupervisor,
+                reason,
+                removedHours: currentDayHours,
+                status: 'PENDING',
+                createdAt: new Date().toISOString(),
+                decidedBy: null,
+                decidedAt: null
+            };
+
+            leaveRequests.unshift(newReq);
+            saveLeaveRequests();
+            closeLeaveRequestModal();
+            renderActiveView();
+            saveStateToCloud();
+            showToast(`تم إرسال طلب الإجازة إلى المشرف المباشر (${directSupervisor}) بنجاح.`, 'success');
+        }
+
+        function removeEmployeeFromDaySchedule(empName, dayIdx) {
+            const emp = employees.find(e => e.name.toLowerCase() === empName.toLowerCase());
+            let removedCount = 0;
+
+            if (emp) {
+                const prevArr = emp.hourly[dayIdx] || new Array(24).fill(null);
+                removedCount = prevArr.filter(x => x !== null).length;
+                emp.hourly[dayIdx] = new Array(24).fill(null);
+                if (!emp.recalledOff) emp.recalledOff = {};
+                emp.recalledOff[dayIdx] = false;
+                if (!Array.isArray(emp.offDays)) emp.offDays = [];
+                if (!emp.offDays.includes(dayIdx)) {
+                    emp.offDays.push(dayIdx);
+                }
+            }
+
+            if (exactWeeklySchedules[dayIdx]) {
+                if (!Array.isArray(exactWeeklySchedules[dayIdx].off)) {
+                    exactWeeklySchedules[dayIdx].off = [];
+                }
+                const targetName = emp ? emp.name : empName;
+                if (!exactWeeklySchedules[dayIdx].off.includes(targetName)) {
+                    exactWeeklySchedules[dayIdx].off.push(targetName);
+                }
+            }
+
+            return removedCount;
+        }
+
+        function decideLeaveRequest(reqId, decision) {
+            if (!isManager()) return;
+            const req = leaveRequests.find(r => r.id === reqId);
+            if (!req) return;
+
+            req.status = decision;
+            req.decidedBy = currentSession.employeeName;
+            req.decidedAt = new Date().toISOString();
+
+            if (decision === 'APPROVED') {
+                const actualRemoved = removeEmployeeFromDaySchedule(req.employeeName, req.dayIndex);
+                if (actualRemoved > 0) {
+                    req.removedHours = actualRemoved;
+                }
+                const dayObj = weekDays.find(d => d.dayIndex === req.dayIndex);
+                showToast(`تمت الموافقة على إجازة (${req.employeeName}) ليوم ${dayObj ? dayObj.ar : ''} وحذفه من جدول الدوام.`, 'success');
+            } else {
+                showToast(`تم رفض طلب الإجازة الخاص بـ (${req.employeeName}).`, 'info');
+            }
+
+            saveLeaveRequests();
+            renderLeavesCenterList();
+            renderActiveView();
+            saveStateToCloud();
+        }
+
+        function openLeavesCenterModal() {
+            if (!isManager()) return;
+            renderLeavesCenterList();
+            document.getElementById('leaves-center-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeLeavesCenterModal() {
+            document.getElementById('leaves-center-modal').classList.add('hidden');
+        }
+
+        function renderLeavesCenterList() {
+            const container = document.getElementById('leaves-requests-list');
+            if (!container) return;
+
+            if (leaveRequests.length === 0) {
+                container.innerHTML = `<div class="rounded-2xl bg-slate-950 border border-slate-800 p-6 text-center text-slate-400">
+                    لا توجد طلبات إجازات مسجلة حالياً.
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = leaveRequests.map(req => {
+                const dayObj = weekDays.find(d => d.dayIndex === req.dayIndex);
+                const statusBadge = req.status === 'APPROVED'
+                    ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-extrabold">معتمد — محذوف من الجدول</span>`
+                    : req.status === 'REJECTED'
+                        ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-extrabold">مرفوض</span>`
+                        : `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-extrabold">بانتظار موافقة (${req.directSupervisor})</span>`;
+
+                return `<div class="rounded-2xl bg-slate-950 border border-slate-800 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-black text-white">${req.employeeName}</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-bold">Shift ${req.shift}</span>
+                            <span class="text-amber-300 font-bold">${dayObj ? dayObj.ar : ''} (${req.date})</span>
+                            <span class="text-slate-300">• ${req.leaveType}</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="text-slate-400">
+                            المشرف المباشر: <strong class="text-slate-200">${req.directSupervisor}</strong> •
+                            الساعات المحذوفة عند الاعتماد: <strong class="text-emerald-300">${req.removedHours || 0} س</strong> •
+                            السبب: <span class="text-slate-300">${req.reason}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${req.status !== 'APPROVED' ? `
+                            <button onclick="decideLeaveRequest('${req.id}', 'APPROVED')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold cursor-pointer">
+                                موافقة وحذف من الدوام
+                            </button>
+                        ` : ''}
+                        ${req.status !== 'REJECTED' ? `
+                            <button onclick="decideLeaveRequest('${req.id}', 'REJECTED')" class="px-3.5 py-2 rounded-xl bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/40 font-bold cursor-pointer">
+                                رفض
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderAgentMyLeaves() {
+            if (!isAgentOnly() || !currentSession) return;
+            const listEl = document.getElementById('agent-my-leaves-list');
+            if (!listEl) return;
+
+            const mine = leaveRequests.filter(r =>
+                r.employeeName.toLowerCase() === currentSession.employeeName.toLowerCase() ||
+                r.employeeName.toLowerCase() === currentSession.username.toLowerCase()
+            );
+
+            if (mine.length === 0) {
+                listEl.innerHTML = `<div class="text-slate-400">لم تقم بتقديم أي طلب إجازة بعد. يمكنك الضغط على "تقديم طلب إجازة".</div>`;
+                return;
+            }
+
+            listEl.innerHTML = mine.map(r => {
+                const dayObj = weekDays.find(d => d.dayIndex === r.dayIndex);
+                const pill = r.status === 'APPROVED'
+                    ? `<span class="text-emerald-300 font-extrabold">موافق عليها (تم حذفك من جدول ${dayObj ? dayObj.ar : ''})</span>`
+                    : r.status === 'REJECTED'
+                        ? `<span class="text-rose-300 font-extrabold">مرفوضة</span>`
+                        : `<span class="text-amber-300 font-extrabold">قيد الانتظار لدى (${r.directSupervisor})</span>`;
+
+                return `<div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                    <div>
+                        <strong class="text-white">${dayObj ? dayObj.ar : ''} (${r.date})</strong> — ${r.leaveType}
+                        <span class="text-slate-400">(${r.reason})</span>
+                    </div>
+                    <div>${pill}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function openLeaveReportModal() {
+            if (!isManager()) return;
+            document.getElementById('leave-report-modal').classList.remove('hidden');
+            setLeaveReportPeriod(leaveReportPeriod);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeLeaveReportModal() {
+            document.body.classList.remove('printing-leave-report');
+            document.getElementById('leave-report-modal').classList.add('hidden');
+        }
+
+        function setLeaveReportPeriod(period) {
+            leaveReportPeriod = period;
+            const mapBtns = {
+                DAILY: document.getElementById('btn-rep-daily'),
+                WEEKLY: document.getElementById('btn-rep-weekly'),
+                MONTHLY: document.getElementById('btn-rep-monthly')
+            };
+            Object.entries(mapBtns).forEach(([k, btn]) => {
+                if (!btn) return;
+                if (k === period) {
+                    btn.className = 'px-3 py-1.5 rounded-lg font-extrabold bg-emerald-600 text-white cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg font-extrabold text-slate-400 hover:text-white cursor-pointer';
+                }
+            });
+            renderLeaveReport();
+        }
+
+        function getFilteredLeaveReportRows() {
+            const statusFilter = document.getElementById('leave-report-status-filter').value;
+            const activeDayObj = weekDays.find(d => d.dayIndex === activeDayIndex);
+            const refDateStr = new Date().toISOString().slice(0, 10);
+
+            let rows = leaveRequests.map(r => ({
+                id: r.id,
+                employeeName: r.employeeName,
+                shift: r.shift,
+                dayIndex: r.dayIndex,
+                dayName: (weekDays.find(d => d.dayIndex === r.dayIndex) || {}).ar || '---',
+                date: r.date || refDateStr,
+                leaveType: r.leaveType || 'إجازة معتمدة',
+                directSupervisor: r.directSupervisor || '---',
+                removedHours: r.removedHours || 0,
+                status: r.status,
+                reason: r.reason || '---'
+            }));
+
+            const daySpec = exactWeeklySchedules[activeDayIndex];
+            const offList = daySpec && Array.isArray(daySpec.off) ? daySpec.off : [];
+            offList.forEach(offName => {
+                const alreadyHas = rows.some(x => x.employeeName.toLowerCase() === offName.toLowerCase() && x.dayIndex === activeDayIndex && x.status === 'APPROVED');
+                if (!alreadyHas) {
+                    const empObj = employees.find(e => e.name === offName);
+                    rows.push({
+                        id: `OFF-${activeDayIndex}-${offName}`,
+                        employeeName: offName,
+                        shift: empObj ? empObj.shift : 'A',
+                        dayIndex: activeDayIndex,
+                        dayName: activeDayObj ? activeDayObj.ar : '---',
+                        date: refDateStr,
+                        leaveType: 'إجازة مجدولة (Off)',
+                        directSupervisor: (dailySupervisors[activeDayIndex] && dailySupervisors[activeDayIndex][0]) || '---',
+                        removedHours: 0,
+                        status: 'APPROVED',
+                        reason: 'إجازة يومية في الجدول'
+                    });
+                }
+            });
+
+            if (leaveReportPeriod === 'DAILY') {
+                rows = rows.filter(r => r.dayIndex === activeDayIndex);
+            }
+
+            if (statusFilter !== 'ALL') {
+                rows = rows.filter(r => r.status === statusFilter);
+            }
+
+            return rows;
+        }
+
+        function renderLeaveReport() {
+            const headingEl = document.getElementById('leave-report-heading');
+            const metaEl = document.getElementById('leave-report-meta');
+            const tbody = document.getElementById('leave-report-tbody');
+            const dayObj = weekDays.find(d => d.dayIndex === activeDayIndex);
+
+            const periodLabels = {
+                DAILY: `التقرير اليومي للإجازات — يوم ${dayObj ? dayObj.ar : ''}`,
+                WEEKLY: 'التقرير الأسبوعي للإجازات (السبت إلى الجمعة)',
+                MONTHLY: `التقرير الشهري للإجازات (${new Date().toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })})`
+            };
+
+            headingEl.textContent = periodLabels[leaveReportPeriod] || 'تقرير الإجازات';
+            metaEl.textContent = `أعدّ بواسطة: ${currentSession ? currentSession.employeeName : ''} • تاريخ الطباعة: ${new Date().toLocaleString('ar-EG')}`;
+
+            const rows = getFilteredLeaveReportRows();
+            const approvedRows = rows.filter(r => r.status === 'APPROVED');
+            const totalRemovedHrs = approvedRows.reduce((sum, r) => sum + (Number(r.removedHours) || 0), 0);
+
+            document.getElementById('rep-kpi-total').textContent = rows.length;
+            document.getElementById('rep-kpi-approved').textContent = approvedRows.length;
+            document.getElementById('rep-kpi-removed-hours').textContent = `${totalRemovedHrs} س`;
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-6 text-center text-slate-400 font-bold">
+                    لا توجد سجلات إجازات مطابقة للفترة أو الحالة المحددة.
+                </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((r, idx) => {
+                const stText = r.status === 'APPROVED'
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-extrabold">معتمد</span>`
+                    : r.status === 'REJECTED'
+                        ? `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-extrabold">مرفوض</span>`
+                        : `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-extrabold">قيد الانتظار</span>`;
+
+                return `<tr>
+                    <td class="px-3 py-2 font-mono text-slate-400">${idx + 1}</td>
+                    <td class="px-3 py-2 font-extrabold text-white">${r.employeeName}</td>
+                    <td class="px-3 py-2 font-mono">Shift ${r.shift}</td>
+                    <td class="px-3 py-2">${r.dayName}</td>
+                    <td class="px-3 py-2 font-mono">${r.date}</td>
+                    <td class="px-3 py-2">${r.leaveType}</td>
+                    <td class="px-3 py-2">${r.directSupervisor}</td>
+                    <td class="px-3 py-2 font-bold text-emerald-300">${r.removedHours} س</td>
+                    <td class="px-3 py-2">${stText}</td>
+                    <td class="px-3 py-2 text-slate-300">${r.reason}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function printLeaveReport() {
+            document.body.classList.add('printing-leave-report');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-leave-report');
+            }, 500);
+        }
+
+        function exportLeaveReportCSV() {
+            const rows = getFilteredLeaveReportRows();
+            let csv = '\uFEFF';
+            csv += ['"#","الموظف","الشفت","اليوم","التاريخ","نوع الإجازة","المشرف المباشر","الساعات المحذوفة","الحالة","السبب"'].join(',') + '\n';
+            rows.forEach((r, idx) => {
+                csv += [
+                    idx + 1,
+                    `"${r.employeeName}"`,
+                    `"Shift ${r.shift}"`,
+                    `"${r.dayName}"`,
+                    `"${r.date}"`,
+                    `"${r.leaveType}"`,
+                    `"${r.directSupervisor}"`,
+                    r.removedHours,
+                    `"${r.status}"`,
+                    `"${(r.reason || '').replace(/"/g, '""')}"`
+                ].join(',') + '\n';
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `تقرير_الإجازات_${leaveReportPeriod}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير تقرير الإجازات بصيغة CSV.', 'success');
         }
 
         function applyTheme(themeName) {
@@ -1169,7 +1838,7 @@
         }
 
         function applyDefaultHourlyTargets() {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             const defA = Math.max(0, parseInt(document.getElementById('min-hour-A').value, 10) || 0);
             const defB = Math.max(0, parseInt(document.getElementById('min-hour-B').value, 10) || 0);
             const defC = Math.max(0, parseInt(document.getElementById('min-hour-C').value, 10) || 0);
@@ -1186,7 +1855,7 @@
         }
 
         function updateSingleHourTarget(hourIdx, val) {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             const parsed = Math.max(0, parseInt(val, 10) || 0);
             hourlyRequiredTargets[activeDayIndex][hourIdx] = parsed;
             renderActiveView();
@@ -1223,9 +1892,7 @@
 
         function updateAgentPersonalCard() {
             if (!isAgentOnly() || !currentSession) return;
-            const targetName = currentSession.employeeName.toLowerCase();
-            const emp = employees.find(e => e.name.toLowerCase() === targetName) ||
-                employees.find(e => e.name.toLowerCase() === currentSession.username.toLowerCase());
+            const emp = findCurrentAgentEmployee();
 
             const titleEl = document.getElementById('agent-personal-title');
             const dayHrsEl = document.getElementById('agent-day-hours');
@@ -1238,6 +1905,7 @@
                 dayHrsEl.textContent = '0 س';
                 weekHrsEl.textContent = '0 س';
                 statusEl.textContent = 'غير مدرج في جدول المناوبات';
+                renderAgentMyLeaves();
                 return;
             }
 
@@ -1248,6 +1916,7 @@
             dayHrsEl.textContent = `${dayHrs} س`;
             weekHrsEl.textContent = `${weekHrs} س`;
             statusEl.textContent = dayHrs > 0 ? `مداوم (${dayHrs} ساعات)` : 'إجازة (Off)';
+            renderAgentMyLeaves();
         }
 
         function populateModalSelects() {
@@ -1304,6 +1973,7 @@
 
         function renderActiveView() {
             if (!currentSession) return;
+            updatePendingLeavesBadge();
             updateFilterCountLabel();
             if (viewMode === 'HOURLY') {
                 renderHourlyTable();
@@ -1329,7 +1999,7 @@
         function renderHourlyTable() {
             const dayObj = weekDays.find(d => d.dayIndex === activeDayIndex);
             const filterShift = document.getElementById('filter-shift').value;
-            const canEdit = isSupervisor();
+            const canEdit = isManager();
             const agentOnly = isAgentOnly();
 
             const thead = document.getElementById('hourly-thead');
@@ -1381,9 +2051,7 @@
             let offEmployees = [];
 
             if (agentOnly) {
-                const targetName = currentSession.employeeName.toLowerCase();
-                const selfEmp = employees.find(e => e.name.toLowerCase() === targetName) ||
-                    employees.find(e => e.name.toLowerCase() === currentSession.username.toLowerCase());
+                const selfEmp = findCurrentAgentEmployee();
                 workingEmployees = selfEmp ? [selfEmp] : [];
             } else {
                 workingEmployees = employees
@@ -1556,7 +2224,7 @@
         }
 
         function toggleEmployeeHour(empId, hourIdx) {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             const emp = employees.find(e => e.id === empId);
             if (!emp) return;
             if (!emp.hourly[activeDayIndex]) emp.hourly[activeDayIndex] = new Array(24).fill(null);
@@ -1568,7 +2236,7 @@
         }
 
         function cycleSupervisor(hourIdx) {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             const supPool = ['Amjad', 'Hindi', 'Fadi', 'Adel', 'Said', 'Awwad'];
             if (!dailySupervisors[activeDayIndex]) dailySupervisors[activeDayIndex] = new Array(24).fill('Amjad');
             const current = dailySupervisors[activeDayIndex][hourIdx];
@@ -1608,7 +2276,7 @@
         }
 
         function smartRebalanceShortages() {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             const targets = hourlyRequiredTargets[activeDayIndex] || new Array(24).fill(0);
             let activeAdjustments = 0;
             let recalledOffCount = 0;
@@ -1686,7 +2354,7 @@
 
         function renderWeeklyTable() {
             if (isAgentOnly()) return;
-            const canEdit = isSupervisor();
+            const canEdit = isManager();
             const thead = document.getElementById('weekly-thead');
             let headHTML = `<tr>
                 <th class="sticky bg-slate-950 px-4 py-3 text-right font-extrabold text-slate-200 border-l border-slate-800 min-w-[180px]">
@@ -1752,7 +2420,7 @@
         }
 
         function openAddEmployeeModal() {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             document.getElementById('emp-modal-title').innerHTML = `<i data-lucide="user-plus" class="w-5 h-5 text-sky-400"></i><span>إضافة موظف جديد</span>`;
             document.getElementById('edit-emp-id').value = '';
             document.getElementById('emp-name-input').value = '';
@@ -1767,7 +2435,7 @@
         }
 
         function openEditEmployeeModal(empId) {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             const emp = employees.find(e => e.id === empId);
             if (!emp) return;
 
@@ -1793,7 +2461,7 @@
         }
 
         function saveEmployee() {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             const name = document.getElementById('emp-name-input').value.trim();
             if (!name) {
                 showToast('يرجى إدخال اسم الموظف أولاً!', 'warning');
@@ -1843,7 +2511,7 @@
         }
 
         function deleteCurrentEmployee() {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             const editId = parseInt(document.getElementById('edit-emp-id').value, 10);
             if (!editId) return;
             employees = employees.filter(e => e.id !== editId);
@@ -1854,7 +2522,7 @@
         }
 
         function openUsersModal() {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             renderAccountsList();
             document.getElementById('users-modal').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
@@ -1884,7 +2552,7 @@
         }
 
         function addOrUpdateAccount() {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             const u = document.getElementById('new-acc-username').value.trim().toLowerCase();
             const p = document.getElementById('new-acc-password').value.trim();
             const r = document.getElementById('new-acc-role').value;
@@ -1907,7 +2575,7 @@
         }
 
         function removeAccount(username) {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             accounts = accounts.filter(a => a.username.toLowerCase() !== username.toLowerCase());
             saveAccounts();
             renderAccountsList();
@@ -1946,7 +2614,7 @@
         }
 
         function openSheetsModal() {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             document.getElementById('apps-script-url-input').value = localStorage.getItem(APPS_SCRIPT_URL_KEY) || '';
             document.getElementById('sheets-modal').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
@@ -1957,7 +2625,7 @@
         }
 
         async function saveAppsScriptConfig(syncNow) {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             const url = document.getElementById('apps-script-url-input').value.trim();
             localStorage.setItem(APPS_SCRIPT_URL_KEY, url);
             closeSheetsModal();
@@ -1983,6 +2651,7 @@
                             employees,
                             dailySupervisors,
                             hourlyRequiredTargets,
+                            leaveRequests,
                             activeDayIndex,
                             updatedAt: new Date().toISOString()
                         }
@@ -2013,6 +2682,10 @@
                     employees = payload.employees;
                     dailySupervisors = payload.dailySupervisors;
                     hourlyRequiredTargets = payload.hourlyRequiredTargets;
+                    if (Array.isArray(payload.leaveRequests)) {
+                        leaveRequests = payload.leaveRequests;
+                        saveLeaveRequests();
+                    }
                     saveToLocalStorage();
                     syncTargetInputsFromState();
                     renderActiveView();
@@ -2061,6 +2734,7 @@
         let cloudSaveTimer = null;
         window.saveStateToCloud = function () {
             saveToLocalStorage();
+            saveLeaveRequests();
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
             updateSyncIndicator('saving');
             cloudSaveTimer = setTimeout(() => {
@@ -2076,7 +2750,7 @@
         };
 
         window.resetToDefaultSchedule = function () {
-            if (!isSupervisor()) return;
+            if (!isManager()) return;
             localStorage.removeItem(LOCAL_STORAGE_KEY);
             initAllSchedules();
             renderDayTabs();
@@ -2112,6 +2786,7 @@
             const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'ocean';
             applyTheme(savedTheme);
             loadAccounts();
+            loadLeaveRequests();
             populateModalSelects();
             const restored = loadFromLocalStorage();
             if (!restored) {

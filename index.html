@@ -376,7 +376,7 @@
 
                     <div id="cloud-sync-badge" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-[11px] font-bold text-slate-400 flex items-center gap-1.5" title="حالة الحفظ والمزامنة">
                         <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <span id="sync-text">محفوظ محلياً</span>
+                        <span id="sync-text">جاري الاتصال بالسحابة...</span>
                     </div>
 
                     <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-slate-700 transition cursor-pointer" title="طباعة الجدول">
@@ -1133,6 +1133,7 @@
         let viewMode = 'HOURLY';
         let dailySupervisors = {};
         let hourlyRequiredTargets = {};
+        let _applyingRemoteCloudState = false;
 
         function isManager() {
             return currentSession && (currentSession.role === 'Supervisor' || currentSession.role === 'Team Leader');
@@ -2735,6 +2736,7 @@
         window.saveStateToCloud = function () {
             saveToLocalStorage();
             saveLeaveRequests();
+            if (_applyingRemoteCloudState) return;
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
             updateSyncIndicator('saving');
             cloudSaveTimer = setTimeout(() => {
@@ -2746,7 +2748,7 @@
                 } else {
                     updateSyncIndicator('local');
                 }
-            }, 350);
+            }, 300);
         };
 
         window.resetToDefaultSchedule = function () {
@@ -2782,6 +2784,73 @@
             }
         }
 
+        // Firestore يرسل المصفوفات المتداخلة ككائنات {0: ..., 1: ...}، لذلك نعيد تحويلها إلى Array بشكل آمن
+        function normalizeFirestoreGrid(raw) {
+            if (Array.isArray(raw)) return raw;
+            if (raw && typeof raw === 'object') {
+                const keys = Object.keys(raw).sort((a, b) => Number(a) - Number(b));
+                return keys.map(k => raw[k]);
+            }
+            return [];
+        }
+
+        function normalizeEmployeesFromCloud(rawEmps) {
+            const arr = normalizeFirestoreGrid(rawEmps);
+            return arr.map(emp => {
+                const hourlyObj = {};
+                if (emp.hourly && typeof emp.hourly === 'object') {
+                    Object.keys(emp.hourly).forEach(dayKey => {
+                        const row = normalizeFirestoreGrid(emp.hourly[dayKey]);
+                        hourlyObj[dayKey] = Array.from({ length: 24 }, (_, idx) => row[idx] ?? null);
+                    });
+                }
+                return {
+                    ...emp,
+                    offDays: normalizeFirestoreGrid(emp.offDays),
+                    hourly: hourlyObj,
+                    recalledOff: emp.recalledOff && typeof emp.recalledOff === 'object' ? emp.recalledOff : {}
+                };
+            });
+        }
+
+        function normalizeDayMapArrays(rawMap, length = 24) {
+            const out = {};
+            if (!rawMap || typeof rawMap !== 'object') return out;
+            Object.keys(rawMap).forEach(dayKey => {
+                const arr = normalizeFirestoreGrid(rawMap[dayKey]);
+                out[dayKey] = Array.from({ length }, (_, idx) => arr[idx] ?? null);
+            });
+            return out;
+        }
+
+        window.applyCloudScheduleSnapshot = function (cloudData) {
+            if (!cloudData || !cloudData.employees) return;
+            _applyingRemoteCloudState = true;
+            try {
+                employees = normalizeEmployeesFromCloud(cloudData.employees);
+                if (cloudData.dailySupervisors) {
+                    dailySupervisors = normalizeDayMapArrays(cloudData.dailySupervisors, 24);
+                }
+                if (cloudData.hourlyRequiredTargets) {
+                    hourlyRequiredTargets = normalizeDayMapArrays(cloudData.hourlyRequiredTargets, 24);
+                }
+                if (Array.isArray(cloudData.leaveRequests)) {
+                    leaveRequests = cloudData.leaveRequests;
+                    saveLeaveRequests();
+                }
+                saveToLocalStorage();
+                syncTargetInputsFromState();
+                updateFilterCountLabel();
+                if (currentSession) {
+                    renderDayTabs();
+                    renderActiveView();
+                }
+                updateSyncIndicator('saved');
+            } finally {
+                _applyingRemoteCloudState = false;
+            }
+        };
+
         window.onload = function () {
             const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'ocean';
             applyTheme(savedTheme);
@@ -2813,6 +2882,118 @@
             if (window.lucide) lucide.createIcons();
             updateSyncIndicator('local');
         };
+    </script>
+
+    <!-- FIREBASE CLOUD FIRESTORE REAL-TIME SYNC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-analytics.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBgaUtOBOMGC81NrSAyCInzHUVU3v4IxsU",
+            authDomain: "shift-scheduler-4776e.firebaseapp.com",
+            projectId: "shift-scheduler-4776e",
+            storageBucket: "shift-scheduler-4776e.firebasestorage.app",
+            messagingSenderId: "737842387988",
+            appId: "1:737842387988:web:800de8ef670ff30ce51b01",
+            measurementId: "G-NPWHG8WV63"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        try {
+            getAnalytics(app);
+        } catch (_) {}
+
+        const db = getFirestore(app);
+        const masterDocRef = doc(db, "schedules", "master_state");
+
+        let lastWrittenSignature = "";
+
+        function buildCurrentPayload() {
+            return {
+                employees,
+                dailySupervisors,
+                hourlyRequiredTargets,
+                leaveRequests,
+                updatedAt: new Date().toISOString(),
+                updatedBy: currentSession ? currentSession.username : "system"
+            };
+        }
+
+        window._persistToFirestore = async function () {
+            try {
+                const payload = buildCurrentPayload();
+                const sig = JSON.stringify({
+                    employees: payload.employees,
+                    dailySupervisors: payload.dailySupervisors,
+                    hourlyRequiredTargets: payload.hourlyRequiredTargets,
+                    leaveRequests: payload.leaveRequests
+                });
+                lastWrittenSignature = sig;
+
+                await setDoc(masterDocRef, payload, { merge: false });
+                updateSyncIndicator("saved");
+            } catch (err) {
+                console.error("Firestore write error:", err);
+                updateSyncIndicator("offline");
+                if (err && err.code === "permission-denied") {
+                    showToast("خطأ صلاحيات في Firestore: راجع تبويب Rules في Firebase Console.", "warning");
+                }
+            }
+        };
+
+        // مزامنة أولية ثم الاستماع الفوري لأي تغيير من أي جهاز أو متصفح
+        onSnapshot(
+            masterDocRef,
+            async (snap) => {
+                if (!snap.exists()) {
+                    // إذا كان المستند غير موجود بعد في Firestore، نرفع الحالة الأولية مرة واحدة
+                    const initialPayload = buildCurrentPayload();
+                    lastWrittenSignature = JSON.stringify({
+                        employees: initialPayload.employees,
+                        dailySupervisors: initialPayload.dailySupervisors,
+                        hourlyRequiredTargets: initialPayload.hourlyRequiredTargets,
+                        leaveRequests: initialPayload.leaveRequests
+                    });
+                    try {
+                        await setDoc(masterDocRef, initialPayload);
+                        updateSyncIndicator("saved");
+                    } catch (e) {
+                        console.warn("Initial Firestore seed skipped:", e);
+                    }
+                    return;
+                }
+
+                const data = snap.data();
+                const incomingSig = JSON.stringify({
+                    employees: data.employees,
+                    dailySupervisors: data.dailySupervisors,
+                    hourlyRequiredTargets: data.hourlyRequiredTargets,
+                    leaveRequests: data.leaveRequests
+                });
+
+                if (incomingSig === lastWrittenSignature) {
+                    updateSyncIndicator("saved");
+                    return;
+                }
+
+                lastWrittenSignature = incomingSig;
+                if (typeof window.applyCloudScheduleSnapshot === "function") {
+                    window.applyCloudScheduleSnapshot(data);
+                }
+            },
+            (err) => {
+                console.error("Firestore listener error:", err);
+                updateSyncIndicator("offline");
+            }
+        );
     </script>
 </body>
 </html>

@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النسخة النهائية اونلاين — نظام المناوبات والصلاحيات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-page: #070b14;
+            --bg-panel: #0f172a;
+            --bg-card: #111827;
+            --border-subtle: #1e293b;
+            --accent-primary: #0ea5e9;
+            --header-navy: #14365d;
+            --shift-a-bg: #dcfce7;
+            --shift-a-text: #14532d;
+            --shift-b-bg: #dbeafe;
+            --shift-b-text: #1e3a8a;
+            --shift-c-bg: #f3e8ff;
+            --shift-c-text: #4c1d95;
+            --sup-row-bg: #fef3c7;
+            --sup-row-text: #78350f;
+            --off-row-bg: #ffedd5;
+            --off-row-text: #9a3412;
+        }
+
+        body.theme-emerald {
+            --bg-page: #06100e;
+            --bg-panel: #0c1f1a;
+            --bg-card: #0f2620;
+            --border-subtle: #1b3d34;
+            --accent-primary: #10b981;
+            --header-navy: #0f4c3a;
+            --shift-a-bg: #d1fae5;
+            --shift-a-text: #064e3b;
+            --shift-b-bg: #ccfbf1;
+            --shift-b-text: #134e4a;
+            --shift-c-bg: #e0f2fe;
+            --shift-c-text: #0c4a6e;
+            --sup-row-bg: #fef9c3;
+            --sup-row-text: #713f12;
+            --off-row-bg: #ffe4e6;
+            --off-row-text: #881337;
+        }
+
+        body.theme-amber {
+            --bg-page: #110d07;
+            --bg-panel: #1f170c;
+            --bg-card: #261c0f;
+            --border-subtle: #3d2d18;
+            --accent-primary: #f59e0b;
+            --header-navy: #5c370c;
+            --shift-a-bg: #ecfccb;
+            --shift-a-text: #365314;
+            --shift-b-bg: #fef3c7;
+            --shift-b-text: #78350f;
+            --shift-c-bg: #fae8ff;
+            --shift-c-text: #701a75;
+            --sup-row-bg: #e0e7ff;
+            --sup-row-text: #312e81;
+            --off-row-bg: #fee2e2;
+            --off-row-text: #7f1d1d;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: var(--bg-page);
+            color: #f8fafc;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 9px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .hour-cell {
+            transition: background-color 0.12s ease, transform 0.1s ease;
+            user-select: none;
+        }
+        .hour-cell.editable-cell:hover {
+            filter: brightness(1.06);
+        }
+        .hour-cell.editable-cell:active {
+            transform: scale(0.96);
+        }
+
+        #hourly-table {
+            table-layout: fixed;
+            width: 100%;
+            min-width: 1080px;
+        }
+        #hourly-table th,
+        #hourly-table td {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-left: 2px;
+            padding-right: 2px;
+        }
+
+        .tbl-header-bg {
+            background-color: var(--header-navy);
+        }
+        .sup-row-style {
+            background-color: var(--sup-row-bg);
+            color: var(--sup-row-text);
+        }
+        .off-row-style {
+            background-color: var(--off-row-bg);
+            color: var(--off-row-text);
+        }
+        .shift-a-cell {
+            background-color: var(--shift-a-bg);
+            color: var(--shift-a-text);
+            font-weight: 700;
+        }
+        .shift-b-cell {
+            background-color: var(--shift-b-bg);
+            color: var(--shift-b-text);
+            font-weight: 700;
+        }
+        .shift-c-cell {
+            background-color: var(--shift-c-bg);
+            color: var(--shift-c-text);
+            font-weight: 700;
+        }
+
+        .recalled-off-cell {
+            background-color: #fecaca !important;
+            color: #991b1b !important;
+            font-weight: 900 !important;
+            border-color: #ef4444 !important;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            #hourly-table {
+                min-width: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- LOGIN GATE OVERLAY -->
+    <div id="login-gate" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-xl rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 shadow-2xl space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25">
+                        <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black text-white">بوابة الدخول اونلاين — نظام المناوبات</h1>
+                        <p class="text-xs text-slate-400">تسجيل الدخول باسم المستخدم وكلمة المرور وتطبيق الصلاحيات حسب التصنيف</p>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
+                    Final Online
+                </span>
+            </div>
+
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div id="login-error-box" class="hidden rounded-2xl bg-rose-950/70 border border-rose-500/40 px-4 py-2.5 text-xs font-bold text-rose-200 flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+                    <span id="login-error-text">اسم المستخدم أو كلمة المرور غير صحيحة.</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">اسم المستخدم (Username):</label>
+                    <input type="text" id="login-username-input" required autocomplete="username" placeholder="مثال: adel أو lara أو awwad"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">كلمة المرور (Password):</label>
+                    <input type="password" id="login-password-input" required autocomplete="current-password" placeholder="أدخل كلمة المرور"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-sky-600/25 transition cursor-pointer">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>دخول إلى النظام</span>
+                </button>
+            </form>
+
+            <!-- Quick Demo Accounts -->
+            <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-extrabold text-slate-200 flex items-center gap-1.5">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>حسابات دخول تجريبية حسب التصنيف:</span>
+                    </span>
+                    <span class="text-[11px] text-slate-400">انقر للتعبئة التلقائية</span>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-2 text-xs">
+                    <button type="button" onclick="fillDemoCredentials('adel', 'Sup@123')"
+                        class="p-2.5 rounded-xl bg-amber-950/30 hover:bg-amber-950/50 border border-amber-500/30 text-right transition cursor-pointer">
+                        <div class="font-extrabold text-amber-300">Supervisor (مشرف)</div>
+                        <div class="text-[11px] text-slate-300 font-mono">adel / Sup@123</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">مشاهدة كاملة + تعديل</div>
+                    </button>
+
+                    <button type="button" onclick="fillDemoCredentials('awwad', 'TL@123')"
+                        class="p-2.5 rounded-xl bg-sky-950/30 hover:bg-sky-950/50 border border-sky-500/30 text-right transition cursor-pointer">
+                        <div class="font-extrabold text-sky-300">Team Leader (قائد فريق)</div>
+                        <div class="text-[11px] text-slate-300 font-mono">awwad / TL@123</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">مشاهدة كاملة (قراءة فقط)</div>
+                    </button>
+
+                    <button type="button" onclick="fillDemoCredentials('lara', 'Agent@123')"
+                        class="p-2.5 rounded-xl bg-emerald-950/30 hover:bg-emerald-950/50 border border-emerald-500/30 text-right transition cursor-pointer">
+                        <div class="font-extrabold text-emerald-300">Agent (موظف)</div>
+                        <div class="text-[11px] text-slate-300 font-mono">lara / Agent@123</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">دوامه فقط (قراءة فقط)</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP SHELL -->
+    <div id="app-shell" class="hidden flex-grow flex flex-col">
+        <!-- Top Header & Controls -->
+        <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-slate-800/90 no-print">
+            <div class="max-w-[1800px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand & Active Session Info -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                        <i data-lucide="clock" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="font-extrabold text-base sm:text-lg text-white leading-tight">
+                                نظام إدارة وتوزيع المناوبات الذكي <span class="text-sky-400">(اونلاين)</span>
+                            </h1>
+                            <span id="session-user-badge" class="px-2.5 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300"></span>
+                            <span id="session-role-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold"></span>
+                        </div>
+                        <p id="session-scope-desc" class="text-xs text-slate-400"></p>
+                    </div>
+                </div>
+
+                <!-- View Mode Switcher & Actions -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <div id="view-mode-switcher" class="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1">
+                        <button id="btn-mode-hourly" onclick="switchViewMode('HOURLY')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-sky-600 text-white shadow">
+                            جدول الساعات (24 ساعة)
+                        </button>
+                        <button id="btn-mode-weekly" onclick="switchViewMode('WEEKLY')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-400 hover:text-white">
+                            الجدول الأسبوعي العام
+                        </button>
+                    </div>
+
+                    <!-- Theme Selector -->
+                    <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                        <i data-lucide="palette" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span class="text-slate-300 hidden sm:inline">السمة:</span>
+                        <select id="theme-selector" onchange="applyTheme(this.value)" class="bg-transparent text-white font-bold focus:outline-none cursor-pointer">
+                            <option value="ocean" class="bg-slate-900">أزرق محيطي (Ocean)</option>
+                            <option value="emerald" class="bg-slate-900">زمردي هادئ (Emerald)</option>
+                            <option value="amber" class="bg-slate-900">ذهبي دافئ (Amber)</option>
+                        </select>
+                    </div>
+
+                    <!-- Supervisor-only Controls -->
+                    <button id="btn-add-emp" onclick="openAddEmployeeModal()" class="supervisor-only px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg shadow-sky-600/20 transition cursor-pointer">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>إضافة موظف</span>
+                    </button>
+
+                    <button id="btn-rebalance" onclick="smartRebalanceShortages()" class="supervisor-only px-3.5 py-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition cursor-pointer">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>إعادة توزيع وسد النقص</span>
+                    </button>
+
+                    <button id="btn-manage-users" onclick="openUsersModal()" class="supervisor-only px-3 py-2 rounded-xl bg-amber-950/80 hover:bg-amber-900 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-amber-500/35 transition cursor-pointer" title="إدارة حسابات وكلمات مرور الموظفين">
+                        <i data-lucide="users-cog" class="w-4 h-4 text-amber-400"></i>
+                        <span class="hidden md:inline">الحسابات والصلاحيات</span>
+                    </button>
+
+                    <button id="btn-sheets-sync" onclick="openSheetsModal()" class="supervisor-only px-3 py-2 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 text-indigo-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-indigo-500/35 transition cursor-pointer" title="ربط أو مزامنة Google Sheets اونلاين">
+                        <i data-lucide="sheet" class="w-4 h-4 text-emerald-400"></i>
+                        <span class="hidden md:inline">ربط Sheets</span>
+                    </button>
+
+                    <button onclick="openChangePasswordModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-slate-700 transition cursor-pointer" title="تغيير كلمة المرور الخاصة بحسابك">
+                        <i data-lucide="key" class="w-4 h-4 text-amber-400"></i>
+                        <span class="hidden md:inline">كلمة المرور</span>
+                    </button>
+
+                    <button onclick="exportToCSV()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-slate-700 transition cursor-pointer" title="تصدير الجدول إلى Excel CSV">
+                        <i data-lucide="download" class="w-4 h-4 text-amber-400"></i>
+                        <span class="hidden md:inline">تصدير Excel</span>
+                    </button>
+
+                    <button id="btn-reset-default" onclick="resetToDefaultSchedule()" class="supervisor-only px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-rose-500/30 transition cursor-pointer" title="استعادة الجدول الافتراضي الأصلي">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span class="hidden lg:inline">استعادة الافتراضي</span>
+                    </button>
+
+                    <div id="cloud-sync-badge" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-[11px] font-bold text-slate-400 flex items-center gap-1.5" title="حالة الحفظ والمزامنة">
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span id="sync-text">محفوظ محلياً</span>
+                    </div>
+
+                    <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-slate-700 transition cursor-pointer" title="طباعة الجدول">
+                        <i data-lucide="printer" class="w-4 h-4 text-sky-400"></i>
+                    </button>
+
+                    <button onclick="logoutSession()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-rose-500/35 transition cursor-pointer" title="تسجيل الخروج">
+                        <i data-lucide="log-out" class="w-4 h-4 text-rose-400"></i>
+                        <span>خروج</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Container -->
+        <main class="flex-grow w-full mx-auto px-2 sm:px-3 py-3 space-y-3">
+
+            <!-- Role Permission Notice Banner -->
+            <div id="role-permission-banner" class="rounded-2xl bg-slate-900/90 border border-slate-800 px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 no-print">
+                <div class="flex items-center gap-2 text-slate-300">
+                    <i data-lucide="info" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                    <span id="role-permission-text"></span>
+                </div>
+                <span id="role-mode-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"></span>
+            </div>
+
+            <!-- Statistical KPI Cards Row (Full view users) -->
+            <section id="stats-kpi-bar" class="grid grid-cols-2 md:grid-cols-5 gap-2.5 no-print">
+                <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">المداومون اليوم</div>
+                        <div id="kpi-active-staff" class="text-lg font-black text-emerald-400">0</div>
+                    </div>
+                    <i data-lucide="users" class="w-5 h-5 text-emerald-400/80"></i>
+                </div>
+                <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">إجازات اليوم (Off)</div>
+                        <div id="kpi-off-staff" class="text-lg font-black text-rose-400">0</div>
+                    </div>
+                    <i data-lucide="calendar-off" class="w-5 h-5 text-rose-400/80"></i>
+                </div>
+                <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">إجمالي ساعات اليوم</div>
+                        <div id="kpi-total-hours" class="text-lg font-black text-sky-400">0</div>
+                    </div>
+                    <i data-lucide="timer" class="w-5 h-5 text-sky-400/80"></i>
+                </div>
+                <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">نسبة التغطية</div>
+                        <div id="kpi-coverage-rate" class="text-lg font-black text-amber-300">0%</div>
+                    </div>
+                    <i data-lucide="gauge" class="w-5 h-5 text-amber-300/80"></i>
+                </div>
+                <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between col-span-2 md:col-span-1">
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-bold">ساعات النقص</div>
+                        <div id="kpi-shortage-hours" class="text-lg font-black text-red-400">0</div>
+                    </div>
+                    <i data-lucide="alert-octagon" class="w-5 h-5 text-red-400/80"></i>
+                </div>
+            </section>
+
+            <!-- Agent Personal Schedule Summary Card -->
+            <section id="agent-personal-card" class="hidden rounded-2xl bg-slate-900/95 border border-emerald-500/30 p-4 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs text-emerald-300 font-bold">جدول دوامي الشخصي (عرض خاص بالموظف - Agent)</div>
+                        <h2 id="agent-personal-title" class="text-lg font-black text-white mt-0.5"></h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 text-xs">
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                            <span class="text-slate-400">ساعات اليوم: </span>
+                            <span id="agent-day-hours" class="font-black text-emerald-300">0 س</span>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                            <span class="text-slate-400">إجمالي الأسبوع: </span>
+                            <span id="agent-week-hours" class="font-black text-sky-300">0 س</span>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                            <span class="text-slate-400">حالة اليوم: </span>
+                            <span id="agent-day-status" class="font-black text-amber-300">---</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Toast Notification Banner -->
+            <div id="toast-banner" class="hidden rounded-2xl p-3 text-xs sm:text-sm font-bold flex items-center justify-between gap-3 border transition-all no-print">
+                <div class="flex items-center gap-2.5">
+                    <i id="toast-icon" data-lucide="info" class="w-5 h-5 shrink-0"></i>
+                    <span id="toast-message"></span>
+                </div>
+                <button onclick="hideToast()" class="p-1 rounded-lg hover:bg-white/10 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Day Selector Tabs & Minimum Coverage Config -->
+            <section class="rounded-2xl bg-slate-900/95 border border-slate-800 p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 no-print">
+                <div id="day-tabs-container" class="flex flex-wrap items-center gap-1.5"></div>
+
+                <div id="targets-and-filter-bar" class="flex flex-wrap items-center gap-3 text-xs">
+                    <div class="supervisor-only flex items-center gap-1.5 bg-slate-950 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>
+                        <span class="text-slate-300 font-bold">افتراضي A (08-16):</span>
+                        <input type="number" id="min-hour-A" value="11" min="0" max="35" onchange="applyDefaultHourlyTargets()"
+                            class="w-11 bg-slate-900 border border-slate-700 rounded text-center font-bold text-emerald-300 py-0.5 focus:outline-none">
+                    </div>
+
+                    <div class="supervisor-only flex items-center gap-1.5 bg-slate-950 border border-sky-500/30 px-2.5 py-1.5 rounded-xl">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>
+                        <span class="text-slate-300 font-bold">افتراضي B (16-00):</span>
+                        <input type="number" id="min-hour-B" value="11" min="0" max="35" onchange="applyDefaultHourlyTargets()"
+                            class="w-11 bg-slate-900 border border-slate-700 rounded text-center font-bold text-sky-300 py-0.5 focus:outline-none">
+                    </div>
+
+                    <div class="supervisor-only flex items-center gap-1.5 bg-slate-950 border border-purple-500/30 px-2.5 py-1.5 rounded-xl">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-purple-400"></span>
+                        <span class="text-slate-300 font-bold">افتراضي C (00-08 + مشرف):</span>
+                        <input type="number" id="min-hour-C" value="3" min="0" max="35" onchange="applyDefaultHourlyTargets()"
+                            class="w-11 bg-slate-900 border border-slate-700 rounded text-center font-bold text-purple-300 py-0.5 focus:outline-none">
+                    </div>
+
+                    <select id="filter-shift" onchange="renderActiveView()" class="full-view-only bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-200 focus:outline-none">
+                        <option value="ALL" id="filter-all-option">جميع الموظفين</option>
+                        <option value="A">Shift A (صباحي)</option>
+                        <option value="B">Shift B (مسائي)</option>
+                        <option value="C">Shift C (ليلي)</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Shortage Detection Banner -->
+            <section id="shortage-panel" class="hidden rounded-2xl bg-rose-950/35 border border-rose-500/40 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="flex items-center gap-1.5 text-rose-300 font-extrabold text-sm">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400"></i>
+                        <span>تنبيه نقص في الساعات (<span id="shortage-total-count">0</span> ساعة):</span>
+                    </span>
+                    <div id="shortage-badges" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <button onclick="smartRebalanceShortages()" class="supervisor-only px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                    <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                    <span>إعادة توزيع الموظفين لسد النقص</span>
+                </button>
+            </section>
+
+            <!-- VIEW 1: 24-HOUR DETAILED DAILY GRID -->
+            <section id="hourly-view-section" dir="ltr" class="rounded-xl bg-white text-slate-900 border border-slate-300 shadow-2xl overflow-hidden">
+                <div class="w-full overflow-x-auto">
+                    <table id="hourly-table" dir="ltr" class="w-full border-collapse text-center text-[8px] md:text-[9px] xl:text-[10px]">
+                        <thead id="hourly-thead"></thead>
+                        <tbody id="hourly-tbody"></tbody>
+                        <tfoot id="hourly-tfoot"></tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- VIEW 2: WEEKLY OVERVIEW MATRIX -->
+            <section id="weekly-view-section" class="hidden rounded-3xl bg-slate-900/95 border border-slate-800 shadow-2xl overflow-hidden">
+                <div class="overflow-x-auto max-w-full">
+                    <table class="w-full border-collapse text-center text-xs sm:text-sm">
+                        <thead id="weekly-thead" class="bg-slate-950 border-b border-slate-800"></thead>
+                        <tbody id="weekly-tbody" class="divide-y divide-slate-800/80"></tbody>
+                        <tfoot id="weekly-tfoot" class="bg-slate-950/95 border-t-2 border-slate-700 font-bold"></tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Legend & Quick Guide -->
+            <section class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400 no-print">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="font-bold text-slate-200">دليل الألوان:</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded shift-a-cell border border-emerald-600/40 inline-block"></span> Shift A (صباحي)</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded shift-b-cell border border-sky-600/40 inline-block"></span> Shift B (مسائي)</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded shift-c-cell border border-purple-600/40 inline-block"></span> Shift C (ليلي)</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-[#fecaca] border border-red-500 inline-block"></span> مستدعى من الإجازة (Off)</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded sup-row-style border border-amber-500/40 inline-block"></span> صف المشرفين</span>
+                </div>
+                <div id="footer-role-hint"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL: ADD / EDIT EMPLOYEE -->
+    <div id="emp-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="emp-modal-title" class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="user-cog" class="w-5 h-5 text-sky-400"></i>
+                    <span>تعديل بيانات ومناوبات الموظف</span>
+                </h3>
+                <button onclick="closeEmployeeModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <input type="hidden" id="edit-emp-id" value="">
+
+            <div class="space-y-4">
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">اسم الموظف:</label>
+                        <input type="text" id="emp-name-input" placeholder="مثال: Lara"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">المسمى الوظيفي:</label>
+                        <select id="emp-role-input" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                            <option value="Agent">Agent</option>
+                            <option value="Team Leader">Team Leader</option>
+                            <option value="Supervisor">Supervisor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">الشفت المعتمد:</label>
+                        <select id="emp-shift-input" onchange="presetHoursForShift()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                            <option value="A">Shift A (صباحي)</option>
+                            <option value="B">Shift B (مسائي)</option>
+                            <option value="C">Shift C (ليلي)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">من الساعة:</label>
+                        <select id="emp-start-hour" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-emerald-300 font-mono focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">عدد ساعات الدوام:</label>
+                        <input type="number" id="emp-duration-hours" value="8" min="1" max="12"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-amber-300 font-mono text-center focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-2">أيام الإجازة الأسبوعية (Off):</label>
+                    <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-xs">
+                        <label class="flex flex-col items-center gap-1 p-2 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                            <input type="checkbox" class="emp-off-day accent-rose-500" value="6">
+                            <span>السبت</span>
+                        </label>
+                        <label class="flex flex-col items-center gap-1 p-2 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                            <input type="checkbox" class="emp-off-day accent-rose-500" value="0">
+                            <span>الأحد</span>
+                        </label>
+                        <label class="flex flex-col items-center gap-1 p-2 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                            <input type="checkbox" class="emp-off-day accent-rose-500" value="1">
+                            <span>الاثنين</span>
+                        </label>
+                        <label class="flex flex-col items-center gap-1 p-2 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                            <input type="checkbox" class="emp-off-day accent-rose-500" value="2">
+                            <span>الثلاثاء</span>
+                        </label>
+                        <label class="flex flex-col items-center gap-1 p-2 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                            <input type="checkbox" class="emp-off-day accent-rose-500" value="3">
+                            <span>الأربعاء</span>
+                        </label>
+                        <label class="flex flex-col items-center gap-1 p-2 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                            <input type="checkbox" class="emp-off-day accent-rose-500" value="4">
+                            <span>الخميس</span>
+                        </label>
+                        <label class="flex flex-col items-center gap-1 p-2 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                            <input type="checkbox" class="emp-off-day accent-rose-500" value="5">
+                            <span>الجمعة</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                <button id="delete-emp-btn" onclick="deleteCurrentEmployee()" class="hidden px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>حذف الموظف</span>
+                </button>
+
+                <div class="flex items-center gap-2 mr-auto">
+                    <button onclick="closeEmployeeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+                        إلغاء
+                    </button>
+                    <button onclick="saveEmployee()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">
+                        حفظ وتطبيق
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: USER ACCOUNTS & PASSWORDS (SUPERVISOR ONLY) -->
+    <div id="users-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="users-cog" class="w-5 h-5 text-amber-400"></i>
+                    <span>إدارة حسابات الدخول وكلمات المرور</span>
+                </h3>
+                <button onclick="closeUsersModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid sm:grid-cols-4 gap-2 bg-slate-950 p-3 rounded-2xl border border-slate-800 text-xs">
+                <input type="text" id="new-acc-username" placeholder="اسم المستخدم" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                <input type="text" id="new-acc-password" placeholder="كلمة المرور" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                <select id="new-acc-role" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+                    <option value="Agent">Agent (دوامه فقط)</option>
+                    <option value="Team Leader">Team Leader (كامل الجدول)</option>
+                    <option value="Supervisor">Supervisor (كامل + تعديل)</option>
+                </select>
+                <button onclick="addOrUpdateAccount()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-2 cursor-pointer">
+                    حفظ الحساب
+                </button>
+            </div>
+
+            <div id="accounts-list-container" class="overflow-y-auto space-y-2 text-xs pr-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: CHANGE OWN PASSWORD -->
+    <div id="password-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="key" class="w-5 h-5 text-amber-400"></i>
+                    <span>تغيير كلمة المرور</span>
+                </h3>
+                <button onclick="closeChangePasswordModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">كلمة المرور الحالية:</label>
+                    <input type="password" id="current-pw-input" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">كلمة المرور الجديدة:</label>
+                    <input type="password" id="new-pw-input" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-white">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <button onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">إلغاء</button>
+                <button onclick="submitChangePassword()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">حفظ كلمة المرور</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GOOGLE SHEETS SYNC (SUPERVISOR ONLY) -->
+    <div id="sheets-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="sheet" class="w-5 h-5 text-emerald-400"></i>
+                    <span>ربط ومزامنة Google Sheets (اونلاين)</span>
+                </h3>
+                <button onclick="closeSheetsModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                أدخل رابط Web App المنشور من Google Apps Script لحفظ الجداول والموظفين في Google Sheets اونلاين أو سحب التحديثات الفورية.
+            </p>
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">رابط Apps Script Web App (/exec):</label>
+                <input type="url" id="apps-script-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-xs font-mono focus:outline-none focus:border-sky-500">
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+                <button onclick="pullFromAppsScript()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-bold cursor-pointer">
+                    سحب من Sheets
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="saveAppsScriptConfig(false)" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">
+                        حفظ الرابط
+                    </button>
+                    <button onclick="saveAppsScriptConfig(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+                        حفظ ومزامنة الآن
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const LOCAL_STORAGE_KEY = 'smart_shift_online_final_state';
+        const ACCOUNTS_STORAGE_KEY = 'smart_shift_online_final_accounts';
+        const SESSION_STORAGE_KEY = 'smart_shift_online_final_session';
+        const APPS_SCRIPT_URL_KEY = 'smart_shift_apps_script_url';
+        const THEME_STORAGE_KEY = 'smart_shift_theme_name';
+
+        const hourSlots = [
+            '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00',
+            '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00',
+            '12:00-1:00', '01:00-2:01', '2:00-3:00', '3:00-4:00', '4:00-5:01', '5:00-6:02', '6:00-7:00', '7:00-8:00'
+        ];
+
+        const compactHourSlots = [
+            '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00',
+            '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00',
+            '12-1', '01-2', '02-3', '03-4', '04-5', '05-6', '06-7', '07-8'
+        ];
+
+        const weekDays = [
+            { dayIndex: 6, ar: 'السبت',   en: 'Saturday' },
+            { dayIndex: 0, ar: 'الأحد',   en: 'Sunday' },
+            { dayIndex: 1, ar: 'الاثنين', en: 'Monday' },
+            { dayIndex: 2, ar: 'الثلاثاء',en: 'Tuesday' },
+            { dayIndex: 3, ar: 'الأربعاء',en: 'Wednesday' },
+            { dayIndex: 4, ar: 'الخميس',  en: 'Thursday' },
+            { dayIndex: 5, ar: 'الجمعة',  en: 'Friday' }
+        ];
+
+        const DEFAULT_EMPLOYEES = [
+            { id: 1,  name: 'Lara',     role: 'Agent',       shift: 'A', startSlot: 0,  duration: 7, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 2,  name: 'Amjad',    role: 'Team Leader', shift: 'A', startSlot: 0,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 3,  name: 'Adel',     role: 'Supervisor',  shift: 'A', startSlot: 0,  duration: 8, offDays: [6, 5],       highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 4,  name: 'Safye',    role: 'Agent',       shift: 'A', startSlot: 0,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 5,  name: 'Nashat',   role: 'Agent',       shift: 'A', startSlot: 0,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 6,  name: 'Noor.H',   role: 'Agent',       shift: 'A', startSlot: 0,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 7,  name: 'Ahed',     role: 'Agent',       shift: 'A', startSlot: 1,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 8,  name: 'Beesan',   role: 'Agent',       shift: 'A', startSlot: 1,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 9,  name: 'Hadeel',   role: 'Agent',       shift: 'A', startSlot: 1,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 10, name: 'Mai',      role: 'Agent',       shift: 'A', startSlot: 1,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 11, name: 'Maremar',  role: 'Agent',       shift: 'A', startSlot: 1,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 12, name: 'Noor.I',   role: 'Agent',       shift: 'A', startSlot: 1,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 13, name: 'Renal',    role: 'Agent',       shift: 'A', startSlot: 1,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 14, name: 'Momen',    role: 'Agent',       shift: 'A', startSlot: 3,  duration: 4, offDays: [6, 0],       highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 15, name: 'Midani',   role: 'Agent',       shift: 'B', startSlot: 7,  duration: 8, offDays: [3],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 16, name: 'M Yassin', role: 'Agent',       shift: 'B', startSlot: 7,  duration: 8, offDays: [6],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 17, name: 'Faqih',    role: 'Agent',       shift: 'B', startSlot: 7,  duration: 8, offDays: [1],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 18, name: 'Fadi',     role: 'Team Leader', shift: 'B', startSlot: 8,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 19, name: 'Said',     role: 'Supervisor',  shift: 'B', startSlot: 8,  duration: 8, offDays: [6],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 20, name: 'Ashraf',   role: 'Agent',       shift: 'B', startSlot: 8,  duration: 8, offDays: [1, 3, 4, 5], highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 21, name: 'Atatrah',  role: 'Agent',       shift: 'B', startSlot: 8,  duration: 8, offDays: [0],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 22, name: 'Awwad',    role: 'Team Leader', shift: 'B', startSlot: 8,  duration: 8, offDays: [0, 2, 4],    highlighted: true,  hourly: {}, recalledOff: {} },
+            { id: 23, name: 'Jamal',    role: 'Agent',       shift: 'B', startSlot: 8,  duration: 8, offDays: [2],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 24, name: 'Sari',     role: 'Agent',       shift: 'B', startSlot: 8,  duration: 8, offDays: [5],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 25, name: 'Sous',     role: 'Agent',       shift: 'B', startSlot: 8,  duration: 8, offDays: [0],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 26, name: 'Yousef',   role: 'Agent',       shift: 'B', startSlot: 8,  duration: 8, offDays: [3],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 27, name: 'Hamdan',   role: 'Agent',       shift: 'B', startSlot: 8,  duration: 8, offDays: [4],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 28, name: 'Thabet',   role: 'Agent',       shift: 'B', startSlot: 8,  duration: 8, offDays: [1, 2, 3, 4], highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 29, name: 'Yazan',    role: 'Agent',       shift: 'B', startSlot: 9,  duration: 7, offDays: [0, 1, 2],    highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 30, name: 'M Ahmed',  role: 'Agent',       shift: 'B', startSlot: 10, duration: 7, offDays: [4],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 31, name: 'Selkhi',   role: 'Agent',       shift: 'B', startSlot: 10, duration: 7, offDays: [0, 2, 3],    highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 32, name: 'Islam',    role: 'Agent',       shift: 'B', startSlot: 10, duration: 6, offDays: [6, 4, 5],    highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 33, name: 'Ayham',    role: 'Agent',       shift: 'B', startSlot: 16, duration: 8, offDays: [1],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 34, name: 'Hindi',    role: 'Supervisor',  shift: 'C', startSlot: 16, duration: 8, offDays: [4],          highlighted: false, hourly: {}, recalledOff: {} },
+            { id: 35, name: 'Waseem',   role: 'Agent',       shift: 'C', startSlot: 16, duration: 8, offDays: [6, 0, 5],    highlighted: false, hourly: {}, recalledOff: {} }
+        ];
+
+        const DEFAULT_ACCOUNTS = [
+            { username: 'adel',   password: 'Sup@123',   role: 'Supervisor',  employeeName: 'Adel' },
+            { username: 'said',   password: 'Sup@123',   role: 'Supervisor',  employeeName: 'Said' },
+            { username: 'hindi',  password: 'Sup@123',   role: 'Supervisor',  employeeName: 'Hindi' },
+            { username: 'awwad',  password: 'TL@123',    role: 'Team Leader', employeeName: 'Awwad' },
+            { username: 'amjad',  password: 'TL@123',    role: 'Team Leader', employeeName: 'Amjad' },
+            { username: 'fadi',   password: 'TL@123',    role: 'Team Leader', employeeName: 'Fadi' },
+            { username: 'lara',   password: 'Agent@123', role: 'Agent',       employeeName: 'Lara' },
+            { username: 'safye',  password: 'Agent@123', role: 'Agent',       employeeName: 'Safye' },
+            { username: 'nashat', password: 'Agent@123', role: 'Agent',       employeeName: 'Nashat' },
+            { username: 'momen',  password: 'Agent@123', role: 'Agent',       employeeName: 'Momen' },
+            { username: 'midani', password: 'Agent@123', role: 'Agent',       employeeName: 'Midani' },
+            { username: 'waseem', password: 'Agent@123', role: 'Agent',       employeeName: 'Waseem' }
+        ];
+
+        const exactWeeklySchedules = {
+            6: {
+                supervisors: ['Amjad','Amjad','Amjad','Amjad','Amjad','Amjad','Amjad','Amjad','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Fadi','Fadi','Fadi','Fadi','Fadi','Fadi','Fadi','Fadi'],
+                shifts: [
+                    ['Lara', 0, 7], ['Midani', 0, 8], ['Nashat', 0, 8], ['Noor.H', 0, 8], ['Safye', 0, 8],
+                    ['Ahed', 1, 8], ['Beesan', 1, 8], ['Hadeel', 1, 8], ['Mai', 1, 8], ['Maremar', 1, 8], ['Noor.I', 1, 8], ['Renal', 1, 8],
+                    ['Faqih', 7, 8],
+                    ['Ashraf', 8, 8], ['Atatrah', 8, 8], ['Awwad', 8, 8], ['Jamal', 8, 8], ['Sari', 8, 8], ['Sous', 8, 8], ['Yousef', 8, 8],
+                    ['Yazan', 9, 7], ['Hamdan', 9, 8], ['Thabet', 9, 8],
+                    ['M Ahmed', 10, 7], ['Selkhi', 10, 7],
+                    ['Ayham', 16, 8]
+                ],
+                off: ['Said', 'Momen', 'M Yassin', 'Islam', 'Waseem', 'Adel']
+            },
+            0: {
+                supervisors: ['Adel','Adel','Adel','Adel','Adel','Adel','Adel','Adel','Said','Said','Said','Said','Said','Said','Said','Said','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi'],
+                shifts: [
+                    ['Lara', 0, 7], ['Amjad', 0, 8], ['Nashat', 0, 8], ['Noor.H', 0, 8], ['Safye', 0, 8],
+                    ['Ahed', 1, 8], ['Beesan', 1, 8], ['Hadeel', 1, 8], ['Mai', 1, 8], ['Maremar', 1, 8], ['Noor.I', 1, 8], ['Renal', 1, 8],
+                    ['M Yassin', 7, 8], ['Midani', 7, 8],
+                    ['Fadi', 8, 8], ['Faqih', 8, 8], ['Hamdan', 8, 8], ['Jamal', 8, 8], ['Sari', 8, 8], ['Thabet', 8, 8],
+                    ['Ashraf', 9, 8], ['M Ahmed', 9, 8], ['Yousef', 9, 8],
+                    ['Islam', 10, 6],
+                    ['Ayham', 16, 8]
+                ],
+                off: ['Awwad', 'Momen', 'Atatrah', 'Sous', 'Yazan', 'Selkhi', 'Waseem']
+            },
+            1: {
+                supervisors: ['Adel','Adel','Adel','Adel','Adel','Adel','Adel','Adel','Said','Said','Said','Said','Said','Said','Said','Said','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi'],
+                shifts: [
+                    ['Lara', 0, 7], ['Amjad', 0, 8], ['Nashat', 0, 8], ['Noor.H', 0, 8], ['Safye', 0, 8],
+                    ['Ahed', 1, 8], ['Beesan', 1, 8], ['Hadeel', 1, 8], ['Mai', 1, 8], ['Maremar', 1, 8], ['Noor.I', 1, 8], ['Renal', 1, 8],
+                    ['Momen', 3, 4],
+                    ['M Yassin', 6, 8],
+                    ['Midani', 7, 8],
+                    ['Atatrah', 8, 8], ['Awwad', 8, 8], ['Fadi', 8, 8], ['Jamal', 8, 8], ['Sari', 8, 8], ['Sous', 8, 8],
+                    ['Yousef', 9, 7], ['Hamdan', 9, 8],
+                    ['Islam', 10, 6], ['M Ahmed', 10, 7], ['Selkhi', 10, 7],
+                    ['Waseem', 16, 8]
+                ],
+                off: ['Faqih', 'Ashraf', 'Ayham', 'Yazan', 'Thabet']
+            },
+            2: {
+                supervisors: ['Adel','Adel','Adel','Adel','Adel','Adel','Adel','Adel','Said','Said','Said','Said','Said','Said','Said','Said','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi'],
+                shifts: [
+                    ['Lara', 0, 7], ['Amjad', 0, 8], ['Nashat', 0, 8], ['Noor.H', 0, 8], ['Safye', 0, 8],
+                    ['Ahed', 1, 8], ['Beesan', 1, 8], ['Hadeel', 1, 8], ['Mai', 1, 8], ['Maremar', 1, 8], ['Noor.I', 1, 8], ['Renal', 1, 8],
+                    ['Momen', 3, 4],
+                    ['Midani', 5, 8],
+                    ['M Yassin', 7, 8],
+                    ['Ashraf', 8, 8], ['Atatrah', 8, 8], ['Ayham', 8, 8], ['Fadi', 8, 8], ['Faqih', 8, 8], ['Sari', 8, 8], ['Sous', 8, 8], ['Yousef', 8, 8],
+                    ['Hamdan', 9, 8],
+                    ['Islam', 10, 7], ['M Ahmed', 10, 7],
+                    ['Waseem', 16, 8]
+                ],
+                off: ['Awwad', 'Jamal', 'Yazan', 'Thabet', 'Selkhi']
+            },
+            3: {
+                supervisors: ['Adel','Adel','Adel','Adel','Adel','Adel','Adel','Adel','Said','Said','Said','Said','Said','Said','Said','Said','Fadi','Fadi','Fadi','Fadi','Fadi','Fadi','Fadi','Fadi'],
+                shifts: [
+                    ['Lara', 0, 7], ['Amjad', 0, 8], ['Nashat', 0, 8], ['Noor.H', 0, 8], ['Safye', 0, 8],
+                    ['Ahed', 1, 8], ['Beesan', 1, 8], ['Hadeel', 1, 8], ['Mai', 1, 8], ['Maremar', 1, 8], ['Noor.I', 1, 8], ['Renal', 1, 8],
+                    ['Momen', 3, 4],
+                    ['M Yassin', 6, 8],
+                    ['Hamdan', 7, 8],
+                    ['Atatrah', 8, 8], ['Awwad', 8, 8], ['Faqih', 8, 8], ['Hindi', 8, 8], ['Jamal', 8, 8], ['Sous', 8, 8],
+                    ['Yazan', 9, 7], ['Ayham', 9, 8], ['Sari', 9, 8],
+                    ['Islam', 10, 7], ['M Ahmed', 10, 7],
+                    ['Waseem', 16, 8]
+                ],
+                off: ['Midani', 'Ashraf', 'Yousef', 'Thabet', 'Selkhi']
+            },
+            4: {
+                supervisors: ['Adel','Adel','Adel','Adel','Adel','Adel','Adel','Adel','Said','Said','Said','Said','Said','Said','Said','Said','Fadi','Fadi','Fadi','Fadi','Fadi','Fadi','Fadi','Fadi'],
+                shifts: [
+                    ['Lara', 0, 7], ['Safye', 0, 7], ['Amjad', 0, 8], ['Nashat', 0, 8], ['Noor.H', 0, 8],
+                    ['Ahed', 1, 8], ['Beesan', 1, 8], ['Hadeel', 1, 8], ['Mai', 1, 8], ['Maremar', 1, 8], ['Midani', 1, 8], ['Noor.I', 1, 8], ['Renal', 1, 8],
+                    ['Momen', 3, 4],
+                    ['Faqih', 7, 8], ['M Yassin', 7, 8],
+                    ['Atatrah', 8, 8], ['Ayham', 8, 8], ['Jamal', 8, 8], ['Sous', 8, 8], ['Yousef', 8, 8],
+                    ['Yazan', 9, 7], ['Sari', 9, 8],
+                    ['Selkhi', 10, 7],
+                    ['Waseem', 16, 8]
+                ],
+                off: ['Hindi', 'Awwad', 'Hamdan', 'Ashraf', 'Thabet', 'M Ahmed', 'Islam']
+            },
+            5: {
+                supervisors: ['Awwad','Awwad','Awwad','Awwad','Awwad','Awwad','Awwad','Awwad','Said','Said','Said','Said','Said','Said','Said','Said','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi','Hindi'],
+                shifts: [
+                    ['M Yassin', 0, 8], ['Midani', 0, 8],
+                    ['Faqih', 2, 8], ['Jamal', 2, 8], ['Momen', 2, 8],
+                    ['Hamdan', 4, 8],
+                    ['Yazan', 5, 8],
+                    ['Yousef', 7, 8],
+                    ['Atatrah', 8, 8], ['Sous', 8, 8],
+                    ['Selkhi', 9, 8], ['Thabet', 9, 8],
+                    ['M Ahmed', 10, 7],
+                    ['Ayham', 16, 8]
+                ],
+                off: ['Adel', 'Amjad', 'Fadi', 'Safye', 'Lara', 'Noor.H', 'Nashat', 'Mai', 'Renal', 'Maremar', 'Noor.I', 'Hadeel', 'Ahed', 'Beesan', 'Sari', 'Ashraf', 'Islam', 'Waseem']
+            }
+        };
+
+        let employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+        let accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+        let currentSession = null;
+        let activeDayIndex = 6;
+        let viewMode = 'HOURLY';
+        let dailySupervisors = {};
+        let hourlyRequiredTargets = {};
+
+        function isSupervisor() {
+            return currentSession && currentSession.role === 'Supervisor';
+        }
+
+        function isAgentOnly() {
+            return currentSession && currentSession.role === 'Agent';
+        }
+
+        function canSeeFullSchedule() {
+            return currentSession && (currentSession.role === 'Supervisor' || currentSession.role === 'Team Leader');
+        }
+
+        function loadAccounts() {
+            try {
+                const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        accounts = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+            accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+        }
+
+        function saveAccounts() {
+            try {
+                localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+            } catch (e) {}
+        }
+
+        function fillDemoCredentials(u, p) {
+            document.getElementById('login-username-input').value = u;
+            document.getElementById('login-password-input').value = p;
+            document.getElementById('login-error-box').classList.add('hidden');
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-username-input').value.trim().toLowerCase();
+            const p = document.getElementById('login-password-input').value;
+
+            const match = accounts.find(acc => acc.username.toLowerCase() === u && acc.password === p);
+            if (!match) {
+                document.getElementById('login-error-text').textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+                document.getElementById('login-error-box').classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            currentSession = {
+                username: match.username,
+                role: match.role,
+                employeeName: match.employeeName || match.username,
+                loggedInAt: new Date().toISOString()
+            };
+
+            try {
+                sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentSession));
+            } catch (err) {}
+
+            document.getElementById('login-error-box').classList.add('hidden');
+            enterAuthenticatedShell();
+        }
+
+        function logoutSession() {
+            currentSession = null;
+            try {
+                sessionStorage.removeItem(SESSION_STORAGE_KEY);
+            } catch (err) {}
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-gate').classList.remove('hidden');
+            document.getElementById('login-password-input').value = '';
+            lucide.createIcons();
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('current-pw-input').value = '';
+            document.getElementById('new-pw-input').value = '';
+            document.getElementById('password-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('password-modal').classList.add('hidden');
+        }
+
+        function submitChangePassword() {
+            if (!currentSession) return;
+            const curPw = document.getElementById('current-pw-input').value;
+            const newPw = document.getElementById('new-pw-input').value.trim();
+            if (!newPw || newPw.length < 4) {
+                showToast('أدخل كلمة مرور جديدة لا تقل عن 4 أحرف.', 'warning');
+                return;
+            }
+            const acc = accounts.find(a => a.username.toLowerCase() === currentSession.username.toLowerCase());
+            if (!acc || acc.password !== curPw) {
+                showToast('كلمة المرور الحالية غير صحيحة.', 'warning');
+                return;
+            }
+            acc.password = newPw;
+            saveAccounts();
+            closeChangePasswordModal();
+            showToast('تم تغيير كلمة المرور بنجاح.', 'success');
+        }
+
+        function enterAuthenticatedShell() {
+            document.getElementById('login-gate').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            const supView = isSupervisor();
+            const agentView = isAgentOnly();
+
+            document.querySelectorAll('.supervisor-only').forEach(el => {
+                el.classList.toggle('hidden', !supView);
+            });
+
+            document.querySelectorAll('.full-view-only').forEach(el => {
+                el.classList.toggle('hidden', agentView);
+            });
+
+            if (agentView) {
+                viewMode = 'HOURLY';
+                document.getElementById('view-mode-switcher').classList.add('hidden');
+                document.getElementById('stats-kpi-bar').classList.add('hidden');
+                document.getElementById('agent-personal-card').classList.remove('hidden');
+            } else {
+                document.getElementById('view-mode-switcher').classList.remove('hidden');
+                document.getElementById('stats-kpi-bar').classList.remove('hidden');
+                document.getElementById('agent-personal-card').classList.add('hidden');
+            }
+
+            const userBadge = document.getElementById('session-user-badge');
+            const roleBadge = document.getElementById('session-role-badge');
+            const scopeDesc = document.getElementById('session-scope-desc');
+            const permText = document.getElementById('role-permission-text');
+            const permPill = document.getElementById('role-mode-pill');
+            const footerHint = document.getElementById('footer-role-hint');
+
+            userBadge.textContent = `${currentSession.employeeName} (${currentSession.username})`;
+
+            if (supView) {
+                roleBadge.textContent = 'Supervisor — صلاحية كاملة وتعديل';
+                roleBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                scopeDesc.textContent = 'يمكنك مشاهدة الجدول كاملاً وتعديل الساعات والمشرفين والموظفين وإعادة التوزيع والمزامنة.';
+                permText.textContent = 'وضع المشرف (Supervisor): يمكنك النقر على أي خلية ساعة لتبديلها أو تعديل بيانات الموظفين وحسابات الدخول.';
+                permPill.textContent = 'تعديل مفعل';
+                permPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300';
+                footerHint.textContent = 'صلاحية Supervisor: تعديل مباشر للخلايا والموظفين والمزامنة السحابية.';
+            } else if (currentSession.role === 'Team Leader') {
+                roleBadge.textContent = 'Team Leader — مشاهدة كاملة (قراءة فقط)';
+                roleBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+                scopeDesc.textContent = 'يمكنك مشاهدة الجدول اليومي والأسبوعي كاملاً والإحصائيات، مع قفل التعديل وحصره بالمشرف (Supervisor).';
+                permText.textContent = 'وضع قائد فريق (Team Leader): يمكنك استعراض كامل الجدول وتصديره، بينما التعديل متاح للمشرف (Supervisor) فقط.';
+                permPill.textContent = 'قراءة فقط';
+                permPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/20 text-sky-300';
+                footerHint.textContent = 'صلاحية Team Leader: عرض كامل للجدول بدون تعديل.';
+            } else {
+                roleBadge.textContent = 'Agent — دوامه فقط (قراءة فقط)';
+                roleBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                scopeDesc.textContent = 'يظهر لك جدول دوامك وساعاتك فقط حسب تصنيف حسابك (Agent) بصلاحية عرض فقط.';
+                permText.textContent = 'وضع موظف (Agent): يعرض جدول دوامك الشخصي وساعاتك فقط دون إمكانية التعديل أو الاطلاع على جداول بقية الموظفين.';
+                permPill.textContent = 'دوامي فقط • قراءة فقط';
+                permPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300';
+                footerHint.textContent = 'صلاحية Agent: عرض الدوام الشخصي فقط.';
+            }
+
+            switchViewMode(viewMode);
+            renderDayTabs();
+            renderActiveView();
+            lucide.createIcons();
+        }
+
+        function applyTheme(themeName) {
+            document.body.classList.remove('theme-emerald', 'theme-amber');
+            if (themeName === 'emerald') {
+                document.body.classList.add('theme-emerald');
+            } else if (themeName === 'amber') {
+                document.body.classList.add('theme-amber');
+            }
+            const sel = document.getElementById('theme-selector');
+            if (sel) sel.value = themeName || 'ocean';
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, themeName || 'ocean');
+            } catch (e) {}
+        }
+
+        function initAllSchedules() {
+            employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+            const defA = parseInt(document.getElementById('min-hour-A').value, 10);
+            const defB = parseInt(document.getElementById('min-hour-B').value, 10);
+            const defC = parseInt(document.getElementById('min-hour-C').value, 10);
+            const valA = Number.isNaN(defA) ? 11 : defA;
+            const valB = Number.isNaN(defB) ? 11 : defB;
+            const valC = Number.isNaN(defC) ? 3 : defC;
+
+            weekDays.forEach(d => {
+                const daySpec = exactWeeklySchedules[d.dayIndex];
+                dailySupervisors[d.dayIndex] = [...daySpec.supervisors];
+
+                hourlyRequiredTargets[d.dayIndex] = Array.from({ length: 24 }, (_, h) => {
+                    if (h < 8) return valA;
+                    if (h < 16) return valB;
+                    return valC;
+                });
+
+                employees.forEach(emp => {
+                    emp.hourly[d.dayIndex] = new Array(24).fill(null);
+                    if (!emp.recalledOff) emp.recalledOff = {};
+                    emp.recalledOff[d.dayIndex] = false;
+                });
+
+                daySpec.shifts.forEach(([empName, startSlot, duration]) => {
+                    const emp = employees.find(e => e.name === empName);
+                    if (emp) {
+                        for (let h = startSlot; h < Math.min(24, startSlot + duration); h++) {
+                            emp.hourly[d.dayIndex][h] = emp.shift;
+                        }
+                    }
+                });
+            });
+            updateFilterCountLabel();
+        }
+
+        function updateFilterCountLabel() {
+            const opt = document.getElementById('filter-all-option');
+            if (opt) opt.textContent = `جميع الموظفين (${employees.length})`;
+        }
+
+        function saveToLocalStorage() {
+            try {
+                const payload = {
+                    employees,
+                    dailySupervisors,
+                    hourlyRequiredTargets,
+                    activeDayIndex
+                };
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('localStorage save failed:', e);
+            }
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (parsed.employees && parsed.dailySupervisors && parsed.hourlyRequiredTargets) {
+                    employees = parsed.employees;
+                    dailySupervisors = parsed.dailySupervisors;
+                    hourlyRequiredTargets = parsed.hourlyRequiredTargets;
+                    if (typeof parsed.activeDayIndex === 'number') {
+                        activeDayIndex = parsed.activeDayIndex;
+                    }
+                    syncTargetInputsFromState();
+                    updateFilterCountLabel();
+                    return true;
+                }
+            } catch (e) {
+                console.warn('localStorage load failed:', e);
+            }
+            return false;
+        }
+
+        function syncTargetInputsFromState() {
+            const t = hourlyRequiredTargets[activeDayIndex];
+            if (!t) return;
+            document.getElementById('min-hour-A').value = t[0] ?? 11;
+            document.getElementById('min-hour-B').value = t[8] ?? 11;
+            document.getElementById('min-hour-C').value = t[16] ?? 3;
+        }
+
+        function applyDefaultHourlyTargets() {
+            if (!isSupervisor()) return;
+            const defA = Math.max(0, parseInt(document.getElementById('min-hour-A').value, 10) || 0);
+            const defB = Math.max(0, parseInt(document.getElementById('min-hour-B').value, 10) || 0);
+            const defC = Math.max(0, parseInt(document.getElementById('min-hour-C').value, 10) || 0);
+
+            weekDays.forEach(d => {
+                hourlyRequiredTargets[d.dayIndex] = Array.from({ length: 24 }, (_, h) => {
+                    if (h < 8) return defA;
+                    if (h < 16) return defB;
+                    return defC;
+                });
+            });
+            renderActiveView();
+            saveStateToCloud();
+        }
+
+        function updateSingleHourTarget(hourIdx, val) {
+            if (!isSupervisor()) return;
+            const parsed = Math.max(0, parseInt(val, 10) || 0);
+            hourlyRequiredTargets[activeDayIndex][hourIdx] = parsed;
+            renderActiveView();
+            saveStateToCloud();
+        }
+
+        function getHourStaffCount(dayIdx, h, empList = employees) {
+            let count = empList.filter(e => e.hourly[dayIdx] && e.hourly[dayIdx][h] !== null).length;
+            if (h >= 16) {
+                const supName = dailySupervisors[dayIdx] && dailySupervisors[dayIdx][h];
+                if (supName && supName.trim() !== '') {
+                    count += 1;
+                }
+            }
+            return count;
+        }
+
+        function updateDailyKpiBar(workingEmployees, offEmployees, totalHours, targetHours, shortageHours) {
+            const activeEl = document.getElementById('kpi-active-staff');
+            const offEl = document.getElementById('kpi-off-staff');
+            const hrsEl = document.getElementById('kpi-total-hours');
+            const covEl = document.getElementById('kpi-coverage-rate');
+            const shortEl = document.getElementById('kpi-shortage-hours');
+
+            if (activeEl) activeEl.textContent = workingEmployees.length;
+            if (offEl) offEl.textContent = offEmployees.length;
+            if (hrsEl) hrsEl.textContent = totalHours;
+            if (covEl) {
+                const pct = targetHours > 0 ? Math.min(100, Math.round((totalHours / targetHours) * 100)) : 100;
+                covEl.textContent = `${pct}%`;
+            }
+            if (shortEl) shortEl.textContent = shortageHours;
+        }
+
+        function updateAgentPersonalCard() {
+            if (!isAgentOnly() || !currentSession) return;
+            const targetName = currentSession.employeeName.toLowerCase();
+            const emp = employees.find(e => e.name.toLowerCase() === targetName) ||
+                employees.find(e => e.name.toLowerCase() === currentSession.username.toLowerCase());
+
+            const titleEl = document.getElementById('agent-personal-title');
+            const dayHrsEl = document.getElementById('agent-day-hours');
+            const weekHrsEl = document.getElementById('agent-week-hours');
+            const statusEl = document.getElementById('agent-day-status');
+            const dayObj = weekDays.find(d => d.dayIndex === activeDayIndex);
+
+            if (!emp) {
+                titleEl.textContent = `${currentSession.employeeName} — يوم ${dayObj ? dayObj.ar : ''}`;
+                dayHrsEl.textContent = '0 س';
+                weekHrsEl.textContent = '0 س';
+                statusEl.textContent = 'غير مدرج في جدول المناوبات';
+                return;
+            }
+
+            const dayHrs = (emp.hourly[activeDayIndex] || []).filter(x => x !== null).length;
+            const weekHrs = weekDays.reduce((acc, d) => acc + ((emp.hourly[d.dayIndex] || []).filter(x => x !== null).length), 0);
+
+            titleEl.textContent = `${emp.name} (Shift ${emp.shift}) — يوم ${dayObj ? dayObj.ar : ''}`;
+            dayHrsEl.textContent = `${dayHrs} س`;
+            weekHrsEl.textContent = `${weekHrs} س`;
+            statusEl.textContent = dayHrs > 0 ? `مداوم (${dayHrs} ساعات)` : 'إجازة (Off)';
+        }
+
+        function populateModalSelects() {
+            const startSelect = document.getElementById('emp-start-hour');
+            startSelect.innerHTML = hourSlots.map((label, idx) => `<option value="${idx}">${label}</option>`).join('');
+        }
+
+        function renderDayTabs() {
+            const container = document.getElementById('day-tabs-container');
+            container.innerHTML = weekDays.map(d => {
+                const isActive = d.dayIndex === activeDayIndex;
+                return `
+                    <button onclick="selectDay(${d.dayIndex})"
+                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer flex items-center gap-1.5 ${
+                            isActive
+                                ? 'tbl-header-bg text-white shadow-lg ring-2 ring-sky-400/50'
+                                : 'bg-slate-950 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                        }">
+                        <span>${d.ar}</span>
+                        <span class="text-[11px] opacity-80 font-mono">${d.en}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectDay(dayIdx) {
+            activeDayIndex = dayIdx;
+            renderDayTabs();
+            renderActiveView();
+            saveToLocalStorage();
+        }
+
+        function switchViewMode(mode) {
+            if (isAgentOnly()) mode = 'HOURLY';
+            viewMode = mode;
+            const btnHourly = document.getElementById('btn-mode-hourly');
+            const btnWeekly = document.getElementById('btn-mode-weekly');
+            const secHourly = document.getElementById('hourly-view-section');
+            const secWeekly = document.getElementById('weekly-view-section');
+
+            if (mode === 'HOURLY') {
+                btnHourly.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-sky-600 text-white shadow';
+                btnWeekly.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-400 hover:text-white';
+                secHourly.classList.remove('hidden');
+                secWeekly.classList.add('hidden');
+            } else {
+                btnWeekly.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-sky-600 text-white shadow';
+                btnHourly.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-400 hover:text-white';
+                secWeekly.classList.remove('hidden');
+                secHourly.classList.add('hidden');
+            }
+            renderActiveView();
+        }
+
+        function renderActiveView() {
+            if (!currentSession) return;
+            updateFilterCountLabel();
+            if (viewMode === 'HOURLY') {
+                renderHourlyTable();
+            } else {
+                renderWeeklyTable();
+            }
+            if (isAgentOnly()) {
+                updateAgentPersonalCard();
+                document.getElementById('shortage-panel').classList.add('hidden');
+            } else {
+                analyzeHourlyShortages();
+            }
+            lucide.createIcons();
+        }
+
+        function getShiftCellBg(shiftCode) {
+            if (shiftCode === 'A') return 'shift-a-cell';
+            if (shiftCode === 'B') return 'shift-b-cell';
+            if (shiftCode === 'C') return 'shift-c-cell';
+            return 'bg-white text-transparent';
+        }
+
+        function renderHourlyTable() {
+            const dayObj = weekDays.find(d => d.dayIndex === activeDayIndex);
+            const filterShift = document.getElementById('filter-shift').value;
+            const canEdit = isSupervisor();
+            const agentOnly = isAgentOnly();
+
+            const thead = document.getElementById('hourly-thead');
+            let headHTML = `<tr class="tbl-header-bg text-white font-extrabold border-b border-slate-400">
+                <th class="tbl-header-bg py-2 text-center border-r border-slate-400/60 w-[95px] sm:w-[115px]">
+                    ${dayObj.en} ${dayObj.ar}
+                </th>`;
+
+            compactHourSlots.forEach((slot, idx) => {
+                headHTML += `<th title="${hourSlots[idx]}" class="py-2 border-r border-slate-400/50 font-mono text-[8px] xl:text-[9px]">${slot}</th>`;
+            });
+
+            headHTML += `<th class="tbl-header-bg py-2 border-l border-slate-400/60 w-[52px] sm:w-[60px]">
+                ساعات اليوم
+            </th>
+            <th class="tbl-header-bg py-2 border-l border-slate-400/60 w-[54px] sm:w-[62px]">
+                نسبة الدوام
+            </th></tr>`;
+            thead.innerHTML = headHTML;
+
+            const tbody = document.getElementById('hourly-tbody');
+            let bodyHTML = '';
+
+            if (!agentOnly) {
+                const sups = dailySupervisors[activeDayIndex] || new Array(24).fill('Amjad');
+                bodyHTML += `<tr class="sup-row-style font-extrabold border-b border-slate-300">
+                    <td class="sup-row-style py-1 border-r border-slate-300 text-center font-bold">
+                        المشرفين (Sup / T.L)
+                    </td>`;
+                sups.forEach((supName, hIdx) => {
+                    const clickAttr = canEdit ? `onclick="cycleSupervisor(${hIdx})"` : '';
+                    bodyHTML += `<td ${clickAttr} title="${canEdit ? 'اضغط لتغيير المشرف في الساعة ' + hourSlots[hIdx] : supName}"
+                        class="hour-cell ${canEdit ? 'editable-cell cursor-pointer' : ''} py-1 border-r border-slate-300">
+                        ${supName}
+                    </td>`;
+                });
+                bodyHTML += `<td class="sup-row-style py-1 border-l border-slate-300 font-bold">
+                    24 س
+                </td>
+                <td class="sup-row-style py-1 border-l border-slate-300 font-bold">
+                    100%
+                </td></tr>`;
+            }
+
+            const daySpec = exactWeeklySchedules[activeDayIndex];
+            const orderedNames = daySpec ? daySpec.shifts.map(s => s[0]) : [];
+
+            let workingEmployees = [];
+            let offEmployees = [];
+
+            if (agentOnly) {
+                const targetName = currentSession.employeeName.toLowerCase();
+                const selfEmp = employees.find(e => e.name.toLowerCase() === targetName) ||
+                    employees.find(e => e.name.toLowerCase() === currentSession.username.toLowerCase());
+                workingEmployees = selfEmp ? [selfEmp] : [];
+            } else {
+                workingEmployees = employees
+                    .filter(emp => {
+                        if (filterShift !== 'ALL' && emp.shift !== filterShift) return false;
+                        const activeHoursCount = (emp.hourly[activeDayIndex] || []).filter(x => x !== null).length;
+                        return activeHoursCount > 0;
+                    })
+                    .sort((a, b) => {
+                        const idxA = orderedNames.indexOf(a.name);
+                        const idxB = orderedNames.indexOf(b.name);
+                        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+                        if (idxA !== -1) return -1;
+                        if (idxB !== -1) return 1;
+                        return a.id - b.id;
+                    });
+
+                const offNamesSet = new Set(daySpec ? daySpec.off : []);
+                employees.forEach(emp => {
+                    const activeHrs = (emp.hourly[activeDayIndex] || []).filter(x => x !== null).length;
+                    if (activeHrs === 0 && Array.isArray(emp.offDays) && emp.offDays.includes(activeDayIndex)) {
+                        offNamesSet.add(emp.name);
+                    }
+                });
+                offEmployees = Array.from(offNamesSet)
+                    .map(name => employees.find(e => e.name === name))
+                    .filter(emp => emp && (emp.hourly[activeDayIndex] || []).filter(x => x !== null).length === 0);
+            }
+
+            workingEmployees.forEach(emp => {
+                const dayHours = emp.hourly[activeDayIndex] || new Array(24).fill(null);
+                const totalHrs = dayHours.filter(x => x !== null).length;
+                const utilPct = Math.min(100, Math.round((totalHrs / 8) * 100));
+                const isRecalled = Boolean(emp.recalledOff && emp.recalledOff[activeDayIndex]);
+                const nameBg = isRecalled
+                    ? 'bg-red-600 text-white'
+                    : (emp.highlighted ? 'sup-row-style' : 'bg-white text-slate-900');
+
+                const empClickAttr = canEdit ? `onclick="openEditEmployeeModal(${emp.id})"` : '';
+
+                bodyHTML += `<tr class="border-b border-slate-300 hover:bg-slate-50">
+                    <td ${empClickAttr} title="${canEdit ? 'تعديل بيانات: ' + emp.name : emp.name}"
+                        class="${nameBg} ${canEdit ? 'cursor-pointer' : ''} py-1 border-r border-slate-300 font-extrabold">
+                        ${emp.name}
+                    </td>`;
+
+                dayHours.forEach((shiftVal, hIdx) => {
+                    const cellClass = shiftVal
+                        ? (isRecalled ? 'recalled-off-cell' : getShiftCellBg(shiftVal))
+                        : 'bg-white text-transparent';
+                    const cellClickAttr = canEdit ? `onclick="toggleEmployeeHour(${emp.id}, ${hIdx})"` : '';
+                    bodyHTML += `<td ${cellClickAttr}
+                        title="${emp.name} - ${hourSlots[hIdx]}"
+                        class="hour-cell ${canEdit ? 'editable-cell cursor-pointer' : ''} py-1 border-r border-slate-300 ${cellClass}">
+                        ${shiftVal ? emp.name : ''}
+                    </td>`;
+                });
+
+                bodyHTML += `<td class="${isRecalled ? 'bg-red-100 text-red-900' : 'bg-white text-slate-900'} py-1 border-l border-slate-300 font-extrabold">
+                    ${totalHrs}
+                </td>
+                <td class="bg-slate-100 text-slate-800 py-1 border-l border-slate-300 font-bold">
+                    ${utilPct}%
+                </td></tr>`;
+            });
+
+            tbody.innerHTML = bodyHTML;
+
+            const tfoot = document.getElementById('hourly-tfoot');
+            if (agentOnly) {
+                const selfEmp = workingEmployees[0];
+                const dayHrs = selfEmp ? (selfEmp.hourly[activeDayIndex] || []).filter(x => x !== null).length : 0;
+                const utilPct = Math.min(100, Math.round((dayHrs / 8) * 100));
+                tfoot.innerHTML = `<tr class="bg-slate-100 text-slate-900 font-extrabold border-t-2 border-slate-400">
+                    <td class="py-1.5 border-r border-slate-300">ملخص دوام اليوم</td>
+                    <td colspan="24" class="py-1.5 border-r border-slate-300 text-center">
+                        ${dayHrs > 0 ? `دوام فعلي (${dayHrs} ساعات) — عرض قراءة فقط` : 'إجازة (Off) في هذا اليوم'}
+                    </td>
+                    <td class="py-1.5 border-l border-slate-300 font-black">${dayHrs}</td>
+                    <td class="py-1.5 border-l border-slate-300 font-black">${utilPct}%</td>
+                </tr>`;
+                return;
+            }
+
+            const targets = hourlyRequiredTargets[activeDayIndex] || new Array(24).fill(0);
+
+            let grandTotalHours = 0;
+            let grandTargetHours = 0;
+            let shortageSum = 0;
+
+            let footHTML = `<tr class="bg-[#f2f2f2] text-slate-900 font-extrabold border-t-2 border-slate-400 border-b border-slate-300">
+                <td class="bg-[#f2f2f2] py-1.5 border-r border-slate-300">
+                    إجمالي المداومين بالساعة
+                </td>`;
+
+            for (let h = 0; h < 24; h++) {
+                const count = getHourStaffCount(activeDayIndex, h, workingEmployees);
+                grandTotalHours += count;
+
+                const req = targets[h];
+                const isShort = count < req;
+                if (isShort) shortageSum += (req - count);
+
+                footHTML += `<td class="py-1.5 border-r border-slate-300 font-extrabold ${isShort ? 'bg-red-600 text-white' : ''}"
+                    title="${h >= 16 ? 'يشمل المشرف المناوب (+1) • ' : ''}${isShort ? `نقص! المتوفر ${count} من المطلوب (${req})` : `العدد مكتمل (${count}/${req})`}">
+                    ${count}
+                </td>`;
+            }
+
+            const overallCovPct = grandTargetHours > 0 ? Math.min(100, Math.round((grandTotalHours / grandTargetHours) * 100)) : 100;
+            footHTML += `<td class="bg-[#f2f2f2] py-1.5 border-l border-slate-300 font-black text-slate-900">
+                ${grandTotalHours}
+            </td>
+            <td class="bg-[#f2f2f2] py-1.5 border-l border-slate-300 font-black text-sky-900">
+                ${overallCovPct}%
+            </td></tr>`;
+
+            footHTML += `<tr class="bg-slate-800 text-amber-300 font-extrabold border-b border-slate-400">
+                <td class="bg-slate-800 py-1 border-r border-slate-600 text-white">
+                    العدد المطلوب
+                </td>`;
+
+            for (let h = 0; h < 24; h++) {
+                const req = targets[h];
+                grandTargetHours += req;
+                if (canEdit) {
+                    footHTML += `<td class="py-0.5 border-r border-slate-600">
+                        <input type="number" min="0" max="35" value="${req}"
+                            onchange="updateSingleHourTarget(${h}, this.value)"
+                            title="تعديل العدد المطلوب للساعة ${hourSlots[h]}"
+                            class="w-full bg-slate-900 border border-slate-700 rounded text-center font-mono text-[9px] font-extrabold text-amber-300 py-0.5 focus:outline-none focus:border-sky-400">
+                    </td>`;
+                } else {
+                    footHTML += `<td class="py-1 border-r border-slate-600 font-mono">${req}</td>`;
+                }
+            }
+
+            const diffHours = grandTotalHours - grandTargetHours;
+            footHTML += `<td class="bg-slate-800 py-1 border-l border-slate-600 font-black text-amber-300">
+                ${grandTargetHours}
+            </td>
+            <td class="bg-slate-800 py-1 border-l border-slate-600 font-black ${diffHours >= 0 ? 'text-emerald-300' : 'text-rose-300'}">
+                ${diffHours >= 0 ? `+${diffHours}` : diffHours}
+            </td></tr>`;
+
+            footHTML += `<tr class="off-row-style font-extrabold border-b border-slate-300">
+                <td class="off-row-style py-1.5 border-r border-slate-300">
+                    إجازة اليوم (Off) [${offEmployees.length}]
+                </td>`;
+
+            for (let h = 0; h < 24; h++) {
+                const offEmp = offEmployees[h];
+                const offClickAttr = (canEdit && offEmp) ? `onclick="openEditEmployeeModal(${offEmp.id})"` : '';
+                footHTML += `<td ${offClickAttr}
+                    title="${offEmp ? offEmp.name + ' (Off)' : ''}"
+                    class="py-1.5 border-r border-slate-300 ${(canEdit && offEmp) ? 'cursor-pointer hover:brightness-95' : ''}">
+                    ${offEmp ? offEmp.name : ''}
+                </td>`;
+            }
+
+            footHTML += `<td class="off-row-style py-1.5 border-l border-slate-300 font-extrabold">
+                ${offEmployees.length}
+            </td>
+            <td class="off-row-style py-1.5 border-l border-slate-300 font-extrabold">
+                Off
+            </td></tr>`;
+
+            tfoot.innerHTML = footHTML;
+            updateDailyKpiBar(workingEmployees, offEmployees, grandTotalHours, grandTargetHours, shortageSum);
+        }
+
+        function toggleEmployeeHour(empId, hourIdx) {
+            if (!isSupervisor()) return;
+            const emp = employees.find(e => e.id === empId);
+            if (!emp) return;
+            if (!emp.hourly[activeDayIndex]) emp.hourly[activeDayIndex] = new Array(24).fill(null);
+
+            const current = emp.hourly[activeDayIndex][hourIdx];
+            emp.hourly[activeDayIndex][hourIdx] = current ? null : emp.shift;
+            renderActiveView();
+            saveStateToCloud();
+        }
+
+        function cycleSupervisor(hourIdx) {
+            if (!isSupervisor()) return;
+            const supPool = ['Amjad', 'Hindi', 'Fadi', 'Adel', 'Said', 'Awwad'];
+            if (!dailySupervisors[activeDayIndex]) dailySupervisors[activeDayIndex] = new Array(24).fill('Amjad');
+            const current = dailySupervisors[activeDayIndex][hourIdx];
+            const idx = supPool.indexOf(current);
+            const next = supPool[(idx === -1 ? 0 : idx + 1) % supPool.length];
+            dailySupervisors[activeDayIndex][hourIdx] = next;
+            renderActiveView();
+            saveStateToCloud();
+        }
+
+        function analyzeHourlyShortages() {
+            if (!canSeeFullSchedule()) return;
+            const targets = hourlyRequiredTargets[activeDayIndex] || new Array(24).fill(0);
+            const shortages = [];
+            for (let h = 0; h < 24; h++) {
+                const count = getHourStaffCount(activeDayIndex, h);
+                const req = targets[h];
+                if (count < req) {
+                    shortages.push({ hourLabel: hourSlots[h], current: count, req });
+                }
+            }
+
+            const panel = document.getElementById('shortage-panel');
+            const badges = document.getElementById('shortage-badges');
+            document.getElementById('shortage-total-count').textContent = shortages.length;
+
+            if (shortages.length === 0) {
+                panel.classList.add('hidden');
+            } else {
+                panel.classList.remove('hidden');
+                badges.innerHTML = shortages.slice(0, 8).map(s => `
+                    <span class="px-2 py-0.5 rounded bg-rose-950 border border-rose-500/40 text-rose-200 font-mono">
+                        ${s.hourLabel} (${s.current}/${s.req})
+                    </span>
+                `).join('') + (shortages.length > 8 ? `<span class="text-rose-300">+${shortages.length - 8} ساعات أخرى</span>` : '');
+            }
+        }
+
+        function smartRebalanceShortages() {
+            if (!isSupervisor()) return;
+            const targets = hourlyRequiredTargets[activeDayIndex] || new Array(24).fill(0);
+            let activeAdjustments = 0;
+            let recalledOffCount = 0;
+
+            for (let h = 0; h < 24; h++) {
+                const req = targets[h];
+                let count = getHourStaffCount(activeDayIndex, h);
+                const isEveningOrNight = (h >= 8);
+
+                while (count < req) {
+                    const candidate = employees.find(e => {
+                        const isOff = Array.isArray(e.offDays) && e.offDays.includes(activeDayIndex);
+                        if (isOff) return false;
+                        if (['Amjad', 'Fadi', 'Hindi'].includes(e.name)) return false;
+                        if (isEveningOrNight && e.shift === 'A') return false;
+
+                        const dayHrs = e.hourly[activeDayIndex] || new Array(24).fill(null);
+                        const totalToday = dayHrs.filter(x => x !== null).length;
+                        return totalToday > 0 && totalToday < 8 && dayHrs[h] === null;
+                    });
+
+                    if (candidate) {
+                        candidate.hourly[activeDayIndex][h] = candidate.shift;
+                        count++;
+                        activeAdjustments++;
+                        continue;
+                    }
+
+                    const targetShift = h < 8 ? 'A' : (h < 16 ? 'B' : 'C');
+                    const offCandidate = employees.find(e => {
+                        const isOff = (exactWeeklySchedules[activeDayIndex]?.off.includes(e.name)) ||
+                            (Array.isArray(e.offDays) && e.offDays.includes(activeDayIndex));
+                        if (!isOff) return false;
+                        if (isEveningOrNight && e.shift === 'A') return false;
+
+                        const dayHrs = e.hourly[activeDayIndex] || new Array(24).fill(null);
+                        const totalToday = dayHrs.filter(x => x !== null).length;
+                        return e.shift === targetShift && totalToday < 8 && dayHrs[h] === null;
+                    }) || employees.find(e => {
+                        const isOff = (exactWeeklySchedules[activeDayIndex]?.off.includes(e.name)) ||
+                            (Array.isArray(e.offDays) && e.offDays.includes(activeDayIndex));
+                        if (!isOff) return false;
+                        if (isEveningOrNight && e.shift === 'A') return false;
+
+                        const dayHrs = e.hourly[activeDayIndex] || new Array(24).fill(null);
+                        const totalToday = dayHrs.filter(x => x !== null).length;
+                        return totalToday < 8 && dayHrs[h] === null;
+                    });
+
+                    if (offCandidate) {
+                        if (!offCandidate.hourly[activeDayIndex]) offCandidate.hourly[activeDayIndex] = new Array(24).fill(null);
+                        const wasUntouchedOff = offCandidate.hourly[activeDayIndex].filter(x => x !== null).length === 0;
+                        offCandidate.hourly[activeDayIndex][h] = offCandidate.shift;
+                        if (!offCandidate.recalledOff) offCandidate.recalledOff = {};
+                        offCandidate.recalledOff[activeDayIndex] = true;
+                        count++;
+                        if (wasUntouchedOff) recalledOffCount++;
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            renderActiveView();
+            saveStateToCloud();
+            if (activeAdjustments > 0 || recalledOffCount > 0) {
+                let msg = 'تمت إعادة التوزيع بنجاح! ';
+                if (activeAdjustments > 0) msg += `تغطية (${activeAdjustments}) ساعة من المداومين. `;
+                if (recalledOffCount > 0) msg += `تم استدعاء (${recalledOffCount}) من المجازين (Off) وتمييزهم باللون الأحمر لسد النقص.`;
+                showToast(msg, 'success');
+            } else {
+                showToast('لا يوجد نقص متبقٍ أو لا يوجد موظفون مؤهلون (مع الالتزام بعدم نقل موظفي الصباح للمساء).', 'info');
+            }
+        }
+
+        function renderWeeklyTable() {
+            if (isAgentOnly()) return;
+            const canEdit = isSupervisor();
+            const thead = document.getElementById('weekly-thead');
+            let headHTML = `<tr>
+                <th class="sticky bg-slate-950 px-4 py-3 text-right font-extrabold text-slate-200 border-l border-slate-800 min-w-[180px]">
+                    اسم الموظف / الشفت
+                </th>`;
+            weekDays.forEach(d => {
+                headHTML += `<th class="px-2 py-3 border-l border-slate-800/70 min-w-[85px] text-slate-200 font-extrabold">${d.ar}</th>`;
+            });
+            headHTML += `<th class="bg-slate-950 px-3 py-3 border-r border-slate-800 text-slate-200">أيام الدوام</th>
+                <th class="bg-slate-950 px-3 py-3 border-r border-slate-800 text-sky-300">إجمالي الساعات</th>
+                <th class="bg-slate-950 px-3 py-3 border-r border-slate-800 text-amber-300">الالتزام الأسبوعي</th></tr>`;
+            thead.innerHTML = headHTML;
+
+            const tbody = document.getElementById('weekly-tbody');
+            tbody.innerHTML = employees.map(emp => {
+                let workDays = 0;
+                let weekHours = 0;
+                let cells = weekDays.map(d => {
+                    const hrs = (emp.hourly[d.dayIndex] || []).filter(x => x !== null).length;
+                    const isSup = ['Amjad', 'Fadi', 'Hindi'].includes(emp.name) && !(emp.offDays || []).includes(d.dayIndex);
+                    const isWorking = hrs > 0 || isSup;
+                    if (isWorking) workDays++;
+                    weekHours += hrs;
+
+                    const badgeColor = emp.shift === 'A'
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        : emp.shift === 'B'
+                            ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                            : 'bg-purple-500/20 text-purple-300 border-purple-500/40';
+
+                    return `<td class="p-1.5 border-l border-slate-800/50">
+                        <button onclick="selectDay(${d.dayIndex}); switchViewMode('HOURLY');"
+                            class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer ${
+                                isWorking ? badgeColor : 'bg-rose-950/40 text-rose-300 border-rose-500/30'
+                            }">
+                            ${isWorking ? (isSup ? 'مشرف' : `${hrs} س`) : 'Off'}
+                        </button>
+                    </td>`;
+                }).join('');
+
+                const targetWeekHrs = Math.max(8, workDays * 8);
+                const commitPct = Math.min(100, Math.round((weekHours / targetWeekHrs) * 100));
+                const rowClickAttr = canEdit ? `onclick="openEditEmployeeModal(${emp.id})"` : '';
+
+                return `<tr class="hover:bg-slate-800/30">
+                    <td ${rowClickAttr} class="bg-slate-900 px-3 py-2 text-right border-l border-slate-800 ${canEdit ? 'cursor-pointer hover:text-sky-400' : ''}">
+                        <div class="font-bold text-white">${emp.name}</div>
+                        <div class="text-[11px] text-slate-400">Shift ${emp.shift} • ${emp.role}</div>
+                    </td>
+                    ${cells}
+                    <td class="bg-slate-900 px-3 py-2 border-r border-slate-800 font-extrabold text-emerald-400">${workDays}</td>
+                    <td class="bg-slate-900 px-3 py-2 border-r border-slate-800 font-extrabold text-sky-300">${weekHours} س</td>
+                    <td class="bg-slate-900 px-3 py-2 border-r border-slate-800 font-extrabold text-amber-300">${commitPct}%</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function presetHoursForShift() {
+            const sh = document.getElementById('emp-shift-input').value;
+            if (sh === 'A') document.getElementById('emp-start-hour').value = '0';
+            else if (sh === 'B') document.getElementById('emp-start-hour').value = '8';
+            else document.getElementById('emp-start-hour').value = '16';
+        }
+
+        function openAddEmployeeModal() {
+            if (!isSupervisor()) return;
+            document.getElementById('emp-modal-title').innerHTML = `<i data-lucide="user-plus" class="w-5 h-5 text-sky-400"></i><span>إضافة موظف جديد</span>`;
+            document.getElementById('edit-emp-id').value = '';
+            document.getElementById('emp-name-input').value = '';
+            document.getElementById('emp-role-input').value = 'Agent';
+            document.getElementById('emp-shift-input').value = 'A';
+            document.getElementById('emp-start-hour').value = '0';
+            document.getElementById('emp-duration-hours').value = '8';
+            document.getElementById('delete-emp-btn').classList.add('hidden');
+            document.querySelectorAll('.emp-off-day').forEach(cb => cb.checked = (cb.value === '5'));
+            document.getElementById('emp-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openEditEmployeeModal(empId) {
+            if (!isSupervisor()) return;
+            const emp = employees.find(e => e.id === empId);
+            if (!emp) return;
+
+            document.getElementById('emp-modal-title').innerHTML = `<i data-lucide="user-cog" class="w-5 h-5 text-amber-400"></i><span>تعديل مناوبات وساعات: ${emp.name}</span>`;
+            document.getElementById('edit-emp-id').value = emp.id;
+            document.getElementById('emp-name-input').value = emp.name;
+            document.getElementById('emp-role-input').value = emp.role;
+            document.getElementById('emp-shift-input').value = emp.shift;
+            document.getElementById('emp-start-hour').value = emp.startSlot;
+            document.getElementById('emp-duration-hours').value = emp.duration;
+            document.getElementById('delete-emp-btn').classList.remove('hidden');
+
+            document.querySelectorAll('.emp-off-day').forEach(cb => {
+                cb.checked = (emp.offDays || []).includes(parseInt(cb.value, 10));
+            });
+
+            document.getElementById('emp-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEmployeeModal() {
+            document.getElementById('emp-modal').classList.add('hidden');
+        }
+
+        function saveEmployee() {
+            if (!isSupervisor()) return;
+            const name = document.getElementById('emp-name-input').value.trim();
+            if (!name) {
+                showToast('يرجى إدخال اسم الموظف أولاً!', 'warning');
+                return;
+            }
+
+            const role = document.getElementById('emp-role-input').value;
+            const shift = document.getElementById('emp-shift-input').value;
+            const startSlot = parseInt(document.getElementById('emp-start-hour').value, 10) || 0;
+            const duration = Math.max(1, Math.min(24, parseInt(document.getElementById('emp-duration-hours').value, 10) || 8));
+            const offDays = Array.from(document.querySelectorAll('.emp-off-day:checked')).map(cb => parseInt(cb.value, 10));
+
+            const editId = document.getElementById('edit-emp-id').value;
+            let emp;
+
+            if (editId) {
+                emp = employees.find(e => e.id === parseInt(editId, 10));
+                if (!emp) return;
+                emp.name = name;
+                emp.role = role;
+                emp.shift = shift;
+                emp.startSlot = startSlot;
+                emp.duration = duration;
+                emp.offDays = offDays;
+            } else {
+                const newId = employees.length > 0 ? Math.max(...employees.map(e => e.id)) + 1 : 1;
+                emp = { id: newId, name, role, shift, startSlot, duration, offDays, highlighted: false, hourly: {}, recalledOff: {} };
+                employees.push(emp);
+            }
+
+            weekDays.forEach(d => {
+                const arr = new Array(24).fill(null);
+                if (!emp.offDays.includes(d.dayIndex)) {
+                    for (let h = emp.startSlot; h < Math.min(24, emp.startSlot + emp.duration); h++) {
+                        arr[h] = emp.shift;
+                    }
+                }
+                emp.hourly[d.dayIndex] = arr;
+                if (!emp.recalledOff) emp.recalledOff = {};
+                emp.recalledOff[d.dayIndex] = false;
+            });
+
+            closeEmployeeModal();
+            renderActiveView();
+            saveStateToCloud();
+            showToast(`تم حفظ وتحديث ساعات ومناوبات "${name}" بنجاح!`, 'success');
+        }
+
+        function deleteCurrentEmployee() {
+            if (!isSupervisor()) return;
+            const editId = parseInt(document.getElementById('edit-emp-id').value, 10);
+            if (!editId) return;
+            employees = employees.filter(e => e.id !== editId);
+            closeEmployeeModal();
+            renderActiveView();
+            saveStateToCloud();
+            showToast('تم حذف الموظف من الجدول.', 'info');
+        }
+
+        function openUsersModal() {
+            if (!isSupervisor()) return;
+            renderAccountsList();
+            document.getElementById('users-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeUsersModal() {
+            document.getElementById('users-modal').classList.add('hidden');
+        }
+
+        function renderAccountsList() {
+            const container = document.getElementById('accounts-list-container');
+            container.innerHTML = accounts.map(acc => `
+                <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2">
+                    <div>
+                        <span class="font-extrabold text-white">${acc.employeeName}</span>
+                        <span class="text-slate-400 font-mono mr-2">(${acc.username})</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-bold">${acc.role}</span>
+                        <span class="font-mono text-amber-300">${acc.password}</span>
+                        ${acc.username !== currentSession.username ? `
+                            <button onclick="removeAccount('${acc.username}')" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">حذف</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addOrUpdateAccount() {
+            if (!isSupervisor()) return;
+            const u = document.getElementById('new-acc-username').value.trim().toLowerCase();
+            const p = document.getElementById('new-acc-password').value.trim();
+            const r = document.getElementById('new-acc-role').value;
+            if (!u || !p) {
+                showToast('أدخل اسم المستخدم وكلمة المرور أولاً.', 'warning');
+                return;
+            }
+            const empName = u.charAt(0).toUpperCase() + u.slice(1);
+            const existingIdx = accounts.findIndex(a => a.username.toLowerCase() === u);
+            if (existingIdx !== -1) {
+                accounts[existingIdx] = { username: u, password: p, role: r, employeeName: accounts[existingIdx].employeeName || empName };
+            } else {
+                accounts.push({ username: u, password: p, role: r, employeeName: empName });
+            }
+            saveAccounts();
+            document.getElementById('new-acc-username').value = '';
+            document.getElementById('new-acc-password').value = '';
+            renderAccountsList();
+            showToast(`تم حفظ حساب (${u}) بنجاح.`, 'success');
+        }
+
+        function removeAccount(username) {
+            if (!isSupervisor()) return;
+            accounts = accounts.filter(a => a.username.toLowerCase() !== username.toLowerCase());
+            saveAccounts();
+            renderAccountsList();
+        }
+
+        function exportToCSV() {
+            const dayObj = weekDays.find(d => d.dayIndex === activeDayIndex);
+            let csv = '﻿';
+            csv += [`"${dayObj.ar} ${dayObj.en}"`, ...hourSlots.map(s => `"${s}"`), '"ساعات اليوم"', '"نسبة الدوام"'].join(',') + '
+';
+
+            let listToExport = employees;
+            if (isAgentOnly()) {
+                const targetName = currentSession.employeeName.toLowerCase();
+                listToExport = employees.filter(e => e.name.toLowerCase() === targetName || e.name.toLowerCase() === currentSession.username.toLowerCase());
+            } else {
+                csv += ['"المشرفين (Sup / T.L)"', ...(dailySupervisors[activeDayIndex] || []).map(s => `"${s}"`), '"24 س"', '"100%"'].join(',') + '
+';
+            }
+
+            listToExport.forEach(emp => {
+                const dayHrs = emp.hourly[activeDayIndex] || new Array(24).fill(null);
+                const total = dayHrs.filter(x => x !== null).length;
+                if (total > 0 || isAgentOnly()) {
+                    const pct = `${Math.min(100, Math.round((total / 8) * 100))}%`;
+                    csv += [`"${emp.name}"`, ...dayHrs.map(v => v ? `"${emp.name}"` : '""'), total, `"${pct}"`].join(',') + '
+';
+                }
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `جدول_الساعات_${dayObj.ar}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast(`تم تصدير جدول يوم ${dayObj.ar} بصيغة Excel بنجاح!`, 'success');
+        }
+
+        function openSheetsModal() {
+            if (!isSupervisor()) return;
+            document.getElementById('apps-script-url-input').value = localStorage.getItem(APPS_SCRIPT_URL_KEY) || '';
+            document.getElementById('sheets-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSheetsModal() {
+            document.getElementById('sheets-modal').classList.add('hidden');
+        }
+
+        async function saveAppsScriptConfig(syncNow) {
+            if (!isSupervisor()) return;
+            const url = document.getElementById('apps-script-url-input').value.trim();
+            localStorage.setItem(APPS_SCRIPT_URL_KEY, url);
+            closeSheetsModal();
+            if (syncNow && url) {
+                await pushToAppsScript(url);
+            } else {
+                showToast('تم حفظ إعدادات رابط Google Sheets.', 'info');
+            }
+        }
+
+        async function pushToAppsScript(customUrl) {
+            const url = customUrl || localStorage.getItem(APPS_SCRIPT_URL_KEY);
+            if (!url) return;
+            try {
+                updateSyncIndicator('saving');
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'save_master_schedule',
+                        payload: {
+                            employees,
+                            dailySupervisors,
+                            hourlyRequiredTargets,
+                            activeDayIndex,
+                            updatedAt: new Date().toISOString()
+                        }
+                    })
+                });
+                updateSyncIndicator('saved');
+                showToast('تم إرسال البيانات إلى Google Sheets اونلاين بنجاح.', 'success');
+            } catch (e) {
+                console.error('Apps Script push failed:', e);
+                updateSyncIndicator('local');
+                showToast('تعذر الإرسال إلى Google Sheets، تم الإبقاء على النسخة المحلية.', 'warning');
+            }
+        }
+
+        async function pullFromAppsScript() {
+            const url = document.getElementById('apps-script-url-input').value.trim() || localStorage.getItem(APPS_SCRIPT_URL_KEY);
+            if (!url) {
+                showToast('يرجى إدخال رابط Apps Script أولاً.', 'warning');
+                return;
+            }
+            localStorage.setItem(APPS_SCRIPT_URL_KEY, url);
+            try {
+                updateSyncIndicator('saving');
+                const res = await fetch(`${url}?action=get_master_schedule`);
+                const json = await res.json();
+                const payload = json.payload || json.data || json;
+                if (payload && payload.employees && payload.dailySupervisors && payload.hourlyRequiredTargets) {
+                    employees = payload.employees;
+                    dailySupervisors = payload.dailySupervisors;
+                    hourlyRequiredTargets = payload.hourlyRequiredTargets;
+                    saveToLocalStorage();
+                    syncTargetInputsFromState();
+                    renderActiveView();
+                    closeSheetsModal();
+                    updateSyncIndicator('saved');
+                    showToast('تمت مزامنة البيانات من Google Sheets بنجاح.', 'success');
+                } else {
+                    updateSyncIndicator('local');
+                    showToast('لم يتم العثور على بيانات جدول متوافقة في الاستجابة.', 'warning');
+                }
+            } catch (e) {
+                console.error('Apps Script pull failed:', e);
+                updateSyncIndicator('local');
+                showToast('تعذر سحب البيانات من Google Sheets. تحقق من صلاحيات النشر (Anyone).', 'warning');
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            banner.classList.remove('hidden', 'bg-emerald-950/90', 'border-emerald-500/40', 'text-emerald-200',
+                'bg-amber-950/90', 'border-amber-500/40', 'text-amber-200',
+                'bg-sky-950/90', 'border-sky-500/40', 'text-sky-200');
+
+            if (type === 'success') {
+                banner.classList.add('bg-emerald-950/90', 'border-emerald-500/40', 'text-emerald-200');
+                iconEl.setAttribute('data-lucide', 'check-circle-2');
+            } else if (type === 'warning') {
+                banner.classList.add('bg-amber-950/90', 'border-amber-500/40', 'text-amber-200');
+                iconEl.setAttribute('data-lucide', 'alert-circle');
+            } else {
+                banner.classList.add('bg-sky-950/90', 'border-sky-500/40', 'text-sky-200');
+                iconEl.setAttribute('data-lucide', 'info');
+            }
+
+            msgEl.textContent = msg;
+            lucide.createIcons();
+        }
+
+        function hideToast() {
+            document.getElementById('toast-banner').classList.add('hidden');
+        }
+
+        let cloudSaveTimer = null;
+        window.saveStateToCloud = function () {
+            saveToLocalStorage();
+            if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+            updateSyncIndicator('saving');
+            cloudSaveTimer = setTimeout(() => {
+                const scriptUrl = localStorage.getItem(APPS_SCRIPT_URL_KEY);
+                if (typeof window._persistToFirestore === 'function') {
+                    window._persistToFirestore();
+                } else if (scriptUrl) {
+                    pushToAppsScript(scriptUrl);
+                } else {
+                    updateSyncIndicator('local');
+                }
+            }, 350);
+        };
+
+        window.resetToDefaultSchedule = function () {
+            if (!isSupervisor()) return;
+            localStorage.removeItem(LOCAL_STORAGE_KEY);
+            initAllSchedules();
+            renderDayTabs();
+            renderActiveView();
+            saveStateToCloud();
+            showToast('تمت استعادة الجدول الأسبوعي الافتراضي الأصلي وحفظه!', 'info');
+        };
+
+        function updateSyncIndicator(status) {
+            const dot = document.getElementById('sync-dot');
+            const txt = document.getElementById('sync-text');
+            if (!dot || !txt) return;
+            if (status === 'saving') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+                txt.textContent = 'جاري الحفظ...';
+                txt.className = 'text-amber-300';
+            } else if (status === 'saved') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                txt.textContent = 'محفوظ سحابياً';
+                txt.className = 'text-emerald-300';
+            } else if (status === 'local') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                txt.textContent = 'محفوظ محلياً';
+                txt.className = 'text-emerald-300';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                txt.textContent = 'حفظ محلي فقط';
+                txt.className = 'text-amber-300';
+            }
+        }
+
+        window.onload = function () {
+            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'ocean';
+            applyTheme(savedTheme);
+            loadAccounts();
+            populateModalSelects();
+            const restored = loadFromLocalStorage();
+            if (!restored) {
+                initAllSchedules();
+            }
+
+            try {
+                const rawSession = sessionStorage.getItem(SESSION_STORAGE_KEY);
+                if (rawSession) {
+                    const parsedSession = JSON.parse(rawSession);
+                    if (parsedSession && parsedSession.username && parsedSession.role) {
+                        currentSession = parsedSession;
+                    }
+                }
+            } catch (e) {}
+
+            if (currentSession) {
+                enterAuthenticatedShell();
+            } else {
+                document.getElementById('login-gate').classList.remove('hidden');
+                document.getElementById('app-shell').classList.add('hidden');
+            }
+
+            lucide.createIcons();
+            if (typeof window._initCloudSync === 'function') {
+                window._initCloudSync();
+            } else {
+                updateSyncIndicator('local');
+            }
+        };
+    </script>
+
+    <!-- Cloud Storage & Real-Time Sync Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'shift-scheduler-online-pro';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isApplyingRemoteUpdate = false;
+
+        window._initCloudSync = async function () {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncIndicator('local');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    currentUser = user;
+                    listenToSavedSchedule();
+                });
+            } catch (err) {
+                console.error("Cloud init error:", err);
+                updateSyncIndicator('local');
+            }
+        };
+
+        function listenToSavedSchedule() {
+            if (!db || !currentUser) return;
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'schedules', 'master_weekly_schedule');
+
+            onSnapshot(docRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.data();
+                    if (data && data.payload) {
+                        try {
+                            isApplyingRemoteUpdate = true;
+                            const parsed = JSON.parse(data.payload);
+                            if (parsed.employees) employees = parsed.employees;
+                            if (parsed.dailySupervisors) dailySupervisors = parsed.dailySupervisors;
+                            if (parsed.hourlyRequiredTargets) hourlyRequiredTargets = parsed.hourlyRequiredTargets;
+                            saveToLocalStorage();
+                            syncTargetInputsFromState();
+                            renderActiveView();
+                        } catch (e) {
+                            console.error("Parse schedule error:", e);
+                        } finally {
+                            isApplyingRemoteUpdate = false;
+                        }
+                    }
+                    updateSyncIndicator('saved');
+                } else {
+                    window._persistToFirestore();
+                }
+            }, (error) => {
+                console.error("Snapshot error:", error);
+                updateSyncIndicator('local');
+            });
+        }
+
+        window._persistToFirestore = async function () {
+            saveToLocalStorage();
+            const scriptUrl = localStorage.getItem(APPS_SCRIPT_URL_KEY);
+            if (scriptUrl) {
+                pushToAppsScript(scriptUrl);
+            }
+            if (!db || !currentUser || isApplyingRemoteUpdate) {
+                if (!db || !currentUser) updateSyncIndicator('local');
+                return;
+            }
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'schedules', 'master_weekly_schedule');
+                const serialized = JSON.stringify({
+                    employees,
+                    dailySupervisors,
+                    hourlyRequiredTargets
+                });
+                await setDoc(docRef, {
+                    payload: serialized,
+                    updatedAt: new Date().toISOString()
+                });
+                updateSyncIndicator('saved');
+            } catch (err) {
+                console.error("Save error:", err);
+                updateSyncIndicator('local');
+            }
+        };
+    </script>
+</body>
+</html>

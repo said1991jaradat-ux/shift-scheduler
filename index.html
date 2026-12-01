@@ -1169,6 +1169,9 @@
             try {
                 localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
             } catch (e) {}
+            if (!_applyingRemoteCloudState && typeof window.saveStateToCloud === 'function') {
+                window.saveStateToCloud();
+            }
         }
 
         function loadLeaveRequests() {
@@ -1276,7 +1279,7 @@
             acc.password = newPw;
             saveAccounts();
             closeChangePasswordModal();
-            showToast('تم تغيير كلمة المرور بنجاح.', 'success');
+            showToast('تم تغيير كلمة المرور ومزامنتها سحابياً بنجاح.', 'success');
         }
 
         function enterAuthenticatedShell() {
@@ -2572,7 +2575,7 @@
             document.getElementById('new-acc-username').value = '';
             document.getElementById('new-acc-password').value = '';
             renderAccountsList();
-            showToast(`تم حفظ حساب (${u}) بنجاح.`, 'success');
+            showToast(`تم حفظ حساب (${u}) ومزامنته سحابياً بنجاح.`, 'success');
         }
 
         function removeAccount(username) {
@@ -2653,6 +2656,7 @@
                             dailySupervisors,
                             hourlyRequiredTargets,
                             leaveRequests,
+                            accounts,
                             activeDayIndex,
                             updatedAt: new Date().toISOString()
                         }
@@ -2686,6 +2690,10 @@
                     if (Array.isArray(payload.leaveRequests)) {
                         leaveRequests = payload.leaveRequests;
                         saveLeaveRequests();
+                    }
+                    if (Array.isArray(payload.accounts) && payload.accounts.length > 0) {
+                        accounts = payload.accounts;
+                        saveAccounts();
                     }
                     saveToLocalStorage();
                     syncTargetInputsFromState();
@@ -2784,7 +2792,6 @@
             }
         }
 
-        // Firestore يرسل المصفوفات المتداخلة ككائنات {0: ..., 1: ...}، لذلك نعيد تحويلها إلى Array بشكل آمن
         function normalizeFirestoreGrid(raw) {
             if (Array.isArray(raw)) return raw;
             if (raw && typeof raw === 'object') {
@@ -2823,6 +2830,11 @@
             return out;
         }
 
+        function normalizeAccountsFromCloud(rawAccs) {
+            const arr = normalizeFirestoreGrid(rawAccs);
+            return arr.filter(a => a && a.username && a.password && a.role);
+        }
+
         window.applyCloudScheduleSnapshot = function (cloudData) {
             if (!cloudData || !cloudData.employees) return;
             _applyingRemoteCloudState = true;
@@ -2837,6 +2849,16 @@
                 if (Array.isArray(cloudData.leaveRequests)) {
                     leaveRequests = cloudData.leaveRequests;
                     saveLeaveRequests();
+                }
+                const normalizedAccs = normalizeAccountsFromCloud(cloudData.accounts);
+                if (normalizedAccs.length > 0) {
+                    accounts = normalizedAccs;
+                    try {
+                        localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+                    } catch (e) {}
+                    if (!document.getElementById('users-modal').classList.contains('hidden')) {
+                        renderAccountsList();
+                    }
                 }
                 saveToLocalStorage();
                 syncTargetInputsFromState();
@@ -2891,7 +2913,6 @@
         import {
             getFirestore,
             doc,
-            getDoc,
             setDoc,
             onSnapshot
         } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
@@ -2922,21 +2943,26 @@
                 dailySupervisors,
                 hourlyRequiredTargets,
                 leaveRequests,
+                accounts,
                 updatedAt: new Date().toISOString(),
                 updatedBy: currentSession ? currentSession.username : "system"
             };
         }
 
+        function makeStateSignature(src) {
+            return JSON.stringify({
+                employees: src.employees,
+                dailySupervisors: src.dailySupervisors,
+                hourlyRequiredTargets: src.hourlyRequiredTargets,
+                leaveRequests: src.leaveRequests,
+                accounts: src.accounts
+            });
+        }
+
         window._persistToFirestore = async function () {
             try {
                 const payload = buildCurrentPayload();
-                const sig = JSON.stringify({
-                    employees: payload.employees,
-                    dailySupervisors: payload.dailySupervisors,
-                    hourlyRequiredTargets: payload.hourlyRequiredTargets,
-                    leaveRequests: payload.leaveRequests
-                });
-                lastWrittenSignature = sig;
+                lastWrittenSignature = makeStateSignature(payload);
 
                 await setDoc(masterDocRef, payload, { merge: false });
                 updateSyncIndicator("saved");
@@ -2949,19 +2975,12 @@
             }
         };
 
-        // مزامنة أولية ثم الاستماع الفوري لأي تغيير من أي جهاز أو متصفح
         onSnapshot(
             masterDocRef,
             async (snap) => {
                 if (!snap.exists()) {
-                    // إذا كان المستند غير موجود بعد في Firestore، نرفع الحالة الأولية مرة واحدة
                     const initialPayload = buildCurrentPayload();
-                    lastWrittenSignature = JSON.stringify({
-                        employees: initialPayload.employees,
-                        dailySupervisors: initialPayload.dailySupervisors,
-                        hourlyRequiredTargets: initialPayload.hourlyRequiredTargets,
-                        leaveRequests: initialPayload.leaveRequests
-                    });
+                    lastWrittenSignature = makeStateSignature(initialPayload);
                     try {
                         await setDoc(masterDocRef, initialPayload);
                         updateSyncIndicator("saved");
@@ -2972,12 +2991,7 @@
                 }
 
                 const data = snap.data();
-                const incomingSig = JSON.stringify({
-                    employees: data.employees,
-                    dailySupervisors: data.dailySupervisors,
-                    hourlyRequiredTargets: data.hourlyRequiredTargets,
-                    leaveRequests: data.leaveRequests
-                });
+                const incomingSig = makeStateSignature(data);
 
                 if (incomingSig === lastWrittenSignature) {
                     updateSyncIndicator("saved");

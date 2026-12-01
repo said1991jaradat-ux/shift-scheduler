@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نسخة احتياطية — Shift Scheduler</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;background:#0b1220;color:#e5e7eb;max-width:760px;margin:40px auto;padding:24px;line-height:1.8}
+main{background:#111c30;border:1px solid #334155;border-radius:18px;padding:26px}
+h1{font-size:24px;margin-top:0}.muted{color:#aab7ca;font-size:14px}
+.warning{background:#3a2020;border:1px solid #8b4545;color:#fecaca;padding:14px;border-radius:12px;margin:18px 0}
+button{background:#0e9f6e;color:white;border:0;border-radius:10px;padding:13px 20px;font-weight:bold;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}#status{margin-top:16px;padding:12px;border-radius:10px;background:#0b1220;white-space:pre-wrap}
+label{display:flex;gap:10px;align-items:flex-start;margin:18px 0}
+</style>
+</head>
+<body><main>
+<h1>أداة النسخ الاحتياطي لنظام المناوبات</h1>
+<p class="muted">تقرأ هذه الأداة المستند schedules/master_state فقط، ولا تنفّذ أي عملية كتابة أو تعديل أو حذف في Firestore.</p>
+<div class="warning"><strong>تنبيه أمني:</strong> النسخة الكاملة تتضمن بيانات الحسابات وكلمات المرور القديمة الموجودة حاليًا في قاعدة البيانات. احفظ الملف في مكان خاص وآمن، ولا ترسله عبر محادثة أو بريد عام.</div>
+<label><input id="confirm" type="checkbox"> أفهم أن النسخة تحتوي بيانات حساسة، وسأحفظها في مكان آمن.</label>
+<button id="backup">قراءة المستند وتنزيل النسخة الاحتياطية</button>
+<div id="status" role="status">بانتظار بدء النسخ الاحتياطي.</div>
+</main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js';
+import { getFirestore, doc, getDoc, getDocFromServer } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyBgaUtOBOMGC81NrSAyCInzHUVU3v4IxsU',
+  authDomain: 'shift-scheduler-4776e.firebaseapp.com',
+  projectId: 'shift-scheduler-4776e',
+  storageBucket: 'shift-scheduler-4776e.firebasestorage.app',
+  messagingSenderId: '737842387988',
+  appId: '1:737842387988:web:800de8ef670ff30ce51b01',
+  measurementId: 'G-NPWHG8WV63'
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const button = document.getElementById('backup');
+const status = document.getElementById('status');
+const confirmBox = document.getElementById('confirm');
+button.addEventListener('click', async () => {
+  if (!confirmBox.checked) { status.textContent = 'يرجى تأكيد فهمك أن الملف يحتوي بيانات حساسة.'; return; }
+  button.disabled = true;
+  status.textContent = 'جارٍ الاتصال بقاعدة البيانات وقراءة schedules/master_state...';
+  try {
+    const ref = doc(db, 'schedules', 'master_state');
+    const snap = await getDocFromServer(ref);
+    if (!snap.exists()) throw new Error('لم يتم العثور على المستند schedules/master_state.');
+    const data = snap.data();
+    const json = JSON.stringify({
+      backupType: 'Firestore document JSON backup',
+      projectId: 'shift-scheduler-4776e',
+      databaseId: '(default)',
+      documentPath: 'schedules/master_state',
+      exportedAt: new Date().toISOString(),
+      document: data
+    }, null, 2);
+    const blob = new Blob([json], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+    a.href = url;
+    a.download = `shift-scheduler-master_state-backup-${stamp}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    const employees = Array.isArray(data.employees) ? data.employees.length : 0;
+    const accounts = Array.isArray(data.accounts) ? data.accounts.length : 0;
+    const leaves = Array.isArray(data.leaveRequests) ? data.leaveRequests.length : 0;
+    status.textContent = `تم إنشاء ملف النسخة الاحتياطية.\nعدد سجلات employees: ${employees}\nعدد الحسابات: ${accounts}\nعدد طلبات الإجازة: ${leaves}\nحجم JSON: ${new Blob([json]).size.toLocaleString('en-US')} bytes\n\nاحتفظ بالملف ولا تعدّل قاعدة البيانات الآن.`;
+  } catch (err) {
+    console.error(err);
+    status.textContent = `فشل النسخ الاحتياطي: ${err.code || ''} ${err.message || err}\n\nلا تعتبر النسخة مكتملة. أرسل نص الخطأ فقط، ولا ترسل كلمات المرور.`;
+  } finally { button.disabled = false; }
+});
+</script>
+</body></html>

@@ -3242,7 +3242,7 @@
         }
 
         async function finishLogin(session) {
-            if (!session?.user || bootstrapInProgress) return;
+            if (!session?.user || bootstrapInProgress) return false;
             bootstrapInProgress = true;
             try {
                 const profileResult = await supabase
@@ -3280,9 +3280,12 @@
                 activeUserId = profile.id;
                 document.getElementById("login-error-box")?.classList.add("hidden");
                 document.getElementById("login-password-input").value = "";
+                return true;
             } catch (error) {
                 console.error("Supabase sign-in/bootstrap error:", error);
-                showLoginError(error.message || "حدث خطأ أثناء تحميل بيانات الحساب.");
+                const message = error.message || "حدث خطأ أثناء تحميل بيانات الحساب.";
+                showLoginError(message);
+                return message;
             } finally {
                 bootstrapInProgress = false;
             }
@@ -3290,9 +3293,30 @@
 
         window.supabaseLogin = async (email, password) => {
             const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-            if (error) return { ok: false, message: "البريد الإلكتروني أو كلمة المرور غير صحيحة." };
-            await finishLogin(data.session);
-            return { ok: !!activeUserId, message: activeUserId ? "" : "تعذر تحميل ملف المستخدم." };
+            if (error) {
+                console.error("Supabase authentication error:", {
+                    message: error.message,
+                    status: error.status,
+                    code: error.code
+                });
+                let message = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+                if (error.message === "Email not confirmed") {
+                    message = "البريد الإلكتروني غير مؤكد في Supabase. يلزم مراجعة إعداد تأكيد البريد للحساب.";
+                } else if (error.message && error.message !== "Invalid login credentials") {
+                    message = "تعذر تسجيل الدخول: " + error.message;
+                }
+                return { ok: false, message };
+            }
+            const bootstrapResult = await finishLogin(data.session);
+            if (bootstrapResult !== true) {
+                return {
+                    ok: false,
+                    message: typeof bootstrapResult === "string"
+                        ? bootstrapResult
+                        : "تعذر تحميل بيانات الحساب. تحقق من إعدادات الملف والصلاحيات."
+                };
+            }
+            return { ok: true, message: "" };
         };
 
         window.supabaseLogout = async () => {

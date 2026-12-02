@@ -166,8 +166,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1.5">اسم المستخدم (Username):</label>
-                    <input type="text" id="login-username-input" required autocomplete="username" placeholder="أدخل اسم المستخدم"
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">البريد الإلكتروني:</label>
+                    <input type="email" id="login-username-input" required autocomplete="username" placeholder="أدخل البريد الإلكتروني"
                         class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
                 </div>
 
@@ -1080,20 +1080,8 @@
             { id: 35, empCode: 'EMP-35', name: 'Waseem',   role: 'Agent',       skill: 'Technical Support', shift: 'C', status: 'نشط', leaveBalance: '14 / 10', startSlot: 16, duration: 8, offDays: [6, 0, 5],    highlighted: false, hourly: {}, recalledOff: {}, onBreak: false, lateMins: 0 }
         ];
 
-        const DEFAULT_ACCOUNTS = [
-            { username: 'adel',   password: 'Sup@123',   role: 'Supervisor',  employeeName: 'Adel' },
-            { username: 'said',   password: 'Sup@123',   role: 'Supervisor',  employeeName: 'Said' },
-            { username: 'hindi',  password: 'Sup@123',   role: 'Supervisor',  employeeName: 'Hindi' },
-            { username: 'awwad',  password: 'TL@123',    role: 'Team Leader', employeeName: 'Awwad' },
-            { username: 'amjad',  password: 'TL@123',    role: 'Team Leader', employeeName: 'Amjad' },
-            { username: 'fadi',   password: 'TL@123',    role: 'Team Leader', employeeName: 'Fadi' },
-            { username: 'lara',   password: 'Agent@123', role: 'Agent',       employeeName: 'Lara' },
-            { username: 'safye',  password: 'Agent@123', role: 'Agent',       employeeName: 'Safye' },
-            { username: 'nashat', password: 'Agent@123', role: 'Agent',       employeeName: 'Nashat' },
-            { username: 'momen',  password: 'Agent@123', role: 'Agent',       employeeName: 'Momen' },
-            { username: 'midani', password: 'Agent@123', role: 'Agent',       employeeName: 'Midani' },
-            { username: 'waseem', password: 'Agent@123', role: 'Agent',       employeeName: 'Waseem' }
-        ];
+        // User credentials are managed exclusively by Supabase Auth.
+        const DEFAULT_ACCOUNTS = [];
 
         const exactWeeklySchedules = {
             6: {
@@ -1199,7 +1187,7 @@
         };
 
         let employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
-        let accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+        let accounts = [];
         let leaveRequests = [];
         let auditLogs = [];
         let notifications = [];
@@ -1227,7 +1215,7 @@
         function isManager() {
             return currentSession && (currentSession.role === 'Supervisor' || currentSession.role === 'Team Leader');
         }
-        function isSupervisor() { return isManager(); }
+        function isSupervisor() { return currentSession && currentSession.role === 'Supervisor'; }
         function isAgentOnly() { return currentSession && currentSession.role === 'Agent'; }
         function canSeeFullSchedule() { return isManager(); }
 
@@ -1318,34 +1306,15 @@
             openNotificationsModal();
         }
 
-        function loadAccounts() {
-            try {
-                const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) { accounts = parsed; return; }
-                }
-            } catch (e) {}
-            accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
-        }
+        function loadAccounts() { accounts = []; }
 
         function saveAccounts() {
-            try { localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts)); } catch (e) {}
-            if (!_applyingRemoteCloudState && typeof window.saveStateToCloud === 'function') window.saveStateToCloud();
+            showToast('إدارة حسابات الدخول ستُفعّل عبر خدمة آمنة في المرحلة التالية.', 'info');
         }
 
-        function loadLeaveRequests() {
-            try {
-                const raw = localStorage.getItem(LEAVES_STORAGE_KEY);
-                if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) { leaveRequests = parsed; return; } }
-            } catch (e) {}
-            leaveRequests = [];
-        }
+        function loadLeaveRequests() { leaveRequests = []; }
 
-        function saveLeaveRequests() {
-            try { localStorage.setItem(LEAVES_STORAGE_KEY, JSON.stringify(leaveRequests)); } catch (e) {}
-            updatePendingLeavesBadge();
-        }
+        function saveLeaveRequests() { updatePendingLeavesBadge(); }
 
         function updatePendingLeavesBadge() {
             const badge = document.getElementById('pending-leaves-badge');
@@ -1357,37 +1326,26 @@
             else { badge.classList.add('hidden'); }
         }
 
-        function handleLoginSubmit(e) {
+        async function handleLoginSubmit(e) {
             e.preventDefault();
-            const u = document.getElementById('login-username-input').value.trim().toLowerCase();
-            const p = document.getElementById('login-password-input').value;
-            const match = accounts.find(acc => acc.username.toLowerCase() === u && acc.password === p);
-            if (!match) {
-                document.getElementById('login-error-text').textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
-                document.getElementById('login-error-box').classList.remove('hidden');
-                if (window.lucide) lucide.createIcons();
+            const email = document.getElementById('login-username-input').value.trim().toLowerCase();
+            const password = document.getElementById('login-password-input').value;
+            const errorBox = document.getElementById('login-error-box');
+            errorBox.classList.add('hidden');
+            if (!window.supabaseLogin) {
+                document.getElementById('login-error-text').textContent = 'تعذر الاتصال بخدمة تسجيل الدخول. حدّث الصفحة وحاول مجدداً.';
+                errorBox.classList.remove('hidden');
                 return;
             }
-            currentSession = {
-                username: match.username,
-                role: match.role,
-                employeeName: match.employeeName || match.username,
-                loggedInAt: new Date().toISOString()
-            };
-            try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentSession)); } catch (err) {}
-            document.getElementById('login-error-box').classList.add('hidden');
-            addAuditEntry('تسجيل دخول', currentSession.employeeName, 'دخول ناجح إلى المنصة');
-            enterAuthenticatedShell();
+            const result = await window.supabaseLogin(email, password);
+            if (!result?.ok) {
+                document.getElementById('login-error-text').textContent = result?.message || 'تعذر تسجيل الدخول. تحقق من البيانات وحاول مجدداً.';
+                errorBox.classList.remove('hidden');
+            }
         }
 
         function logoutSession() {
-            if (currentSession) addAuditEntry('تسجيل خروج', currentSession.employeeName, 'خروج من الجلسة');
-            currentSession = null;
-            try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (err) {}
-            document.getElementById('app-shell').classList.add('hidden');
-            document.getElementById('login-gate').classList.remove('hidden');
-            document.getElementById('login-password-input').value = '';
-            if (window.lucide) lucide.createIcons();
+            if (window.supabaseLogout) window.supabaseLogout();
         }
 
         function openChangePasswordModal() {
@@ -1398,18 +1356,17 @@
         }
         function closeChangePasswordModal() { document.getElementById('password-modal').classList.add('hidden'); }
 
-        function submitChangePassword() {
-            if (!currentSession) return;
+        async function submitChangePassword() {
+            if (!currentSession || !window.supabaseChangePassword) return;
             const curPw = document.getElementById('current-pw-input').value;
             const newPw = document.getElementById('new-pw-input').value.trim();
-            if (!newPw || newPw.length < 4) { showToast('أدخل كلمة مرور جديدة لا تقل عن 4 أحرف.', 'warning'); return; }
-            const acc = accounts.find(a => a.username.toLowerCase() === currentSession.username.toLowerCase());
-            if (!acc || acc.password !== curPw) { showToast('كلمة المرور الحالية غير صحيحة.', 'warning'); return; }
-            acc.password = newPw;
-            saveAccounts();
-            addAuditEntry('تغيير كلمة المرور', currentSession.username, 'تحديث بيانات الدخول');
+            if (!newPw || newPw.length < 8) { showToast('يجب أن تتكون كلمة المرور الجديدة من 8 أحرف على الأقل.', 'warning'); return; }
+            const result = await window.supabaseChangePassword(curPw, newPw);
+            if (!result?.ok) { showToast(result?.message || 'تعذر تحديث كلمة المرور.', 'warning'); return; }
+            currentSession.mustChangePassword = false;
+            addAuditEntry('تغيير كلمة المرور', currentSession.username, 'تحديث كلمة المرور عبر Supabase Auth');
             closeChangePasswordModal();
-            showToast('تم تغيير كلمة المرور ومزامنتها سحابياً بنجاح.', 'success');
+            showToast('تم تحديث كلمة المرور بنجاح.', 'success');
         }
 
         function enterAuthenticatedShell() {
@@ -1480,8 +1437,8 @@
 
         function findCurrentAgentEmployee() {
             if (!currentSession) return null;
-            return employees.find(e => e.name.toLowerCase() === currentSession.employeeName.toLowerCase()) ||
-                employees.find(e => e.name.toLowerCase() === currentSession.username.toLowerCase()) || null;
+            if (currentSession.employeeId != null) return employees.find(e => Number(e.id) === Number(currentSession.employeeId)) || null;
+            return employees.find(e => e.name.toLowerCase() === currentSession.employeeName.toLowerCase()) || null;
         }
 
         function getNextDateForDayIndex(dayIdx) {
@@ -1547,7 +1504,7 @@
 
         function closeLeaveRequestModal() { document.getElementById('leave-request-modal').classList.add('hidden'); }
 
-        function submitLeaveRequest() {
+        async function submitLeaveRequest() {
             if (!currentSession) return;
             syncLeaveDayWithDate();
             const emp = findCurrentAgentEmployee();
@@ -1566,6 +1523,7 @@
             const newReq = {
                 id: 'LR-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
                 employeeName: empName,
+                employeeId: Number(currentSession.employeeId),
                 shift: empShift,
                 dayIndex: dayIdx,
                 date: dateStr,
@@ -1581,6 +1539,9 @@
                 decidedAt: null
             };
 
+            if (!window.supabaseCreateLeaveRequest) { showToast('خدمة الإجازات غير متاحة حالياً.', 'warning'); return; }
+            const saved = await window.supabaseCreateLeaveRequest(newReq);
+            if (!saved?.ok) { showToast(saved?.message || 'تعذر حفظ طلب الإجازة.', 'warning'); return; }
             leaveRequests.unshift(newReq);
             saveLeaveRequests();
             addNotification('طلب إجازة جديد', `قدّم (${empName}) طلب ${leaveType} ليوم ${dateStr} للمشرف (${directSupervisor}).`);
@@ -1611,7 +1572,7 @@
             return removedCount;
         }
 
-        function decideLeaveRequest(reqId, decision) {
+        async function decideLeaveRequest(reqId, decision) {
             if (!isManager()) return;
             const req = leaveRequests.find(r => r.id === reqId);
             if (!req) return;
@@ -1632,6 +1593,8 @@
                 showToast(`تم رفض طلب الإجازة الخاص بـ (${req.employeeName}).`, 'info');
             }
 
+            const saved = window.supabaseUpdateLeaveRequest ? await window.supabaseUpdateLeaveRequest(req) : {ok:false};
+            if (!saved?.ok) { showToast(saved?.message || 'تعذر تحديث حالة طلب الإجازة في قاعدة البيانات.', 'warning'); return; }
             saveLeaveRequests();
             renderLeavesCenterList();
             renderActiveView();
@@ -2907,7 +2870,7 @@
         }
 
         function openUsersModal() {
-            if (!isManager()) return;
+            if (!isSupervisor()) return;
             renderAccountsList();
             document.getElementById('users-modal').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
@@ -2932,29 +2895,13 @@
         }
 
         function addOrUpdateAccount() {
-            if (!isManager()) return;
-            const u = document.getElementById('new-acc-username').value.trim().toLowerCase();
-            const p = document.getElementById('new-acc-password').value.trim();
-            const r = document.getElementById('new-acc-role').value;
-            if (!u || !p) { showToast('أدخل اسم المستخدم وكلمة المرور أولاً.', 'warning'); return; }
-            const empName = u.charAt(0).toUpperCase() + u.slice(1);
-            const existingIdx = accounts.findIndex(a => a.username.toLowerCase() === u);
-            if (existingIdx !== -1) accounts[existingIdx] = { username: u, password: p, role: r, employeeName: accounts[existingIdx].employeeName || empName };
-            else accounts.push({ username: u, password: p, role: r, employeeName: empName });
-            saveAccounts();
-            addAuditEntry('إدارة حساب مستخدم', u, `دور: ${r}`);
-            document.getElementById('new-acc-username').value = '';
-            document.getElementById('new-acc-password').value = '';
-            renderAccountsList();
-            showToast(`تم حفظ حساب (${u}) ومزامنته سحابياً بنجاح.`, 'success');
+            if (!isSupervisor()) return;
+            showToast('إنشاء حسابات الموظفين سيتم عبر وظيفة خادمية آمنة في المرحلة التالية؛ لم يتم تفعيلها بعد.', 'info');
         }
 
         function removeAccount(username) {
-            if (!isManager()) return;
-            accounts = accounts.filter(a => a.username.toLowerCase() !== username.toLowerCase());
-            saveAccounts();
-            addAuditEntry('حذف حساب مستخدم', username, 'إزالة حساب');
-            renderAccountsList();
+            if (!isSupervisor()) return;
+            showToast('حذف حسابات الدخول غير متاح من المتصفح حالياً حفاظاً على أمان الحسابات.', 'warning');
         }
 
         function exportToCSV() {
@@ -3077,14 +3024,13 @@
 
         let cloudSaveTimer = null;
         window.saveStateToCloud = function () {
-            saveToLocalStorage();
             saveLeaveRequests();
-            if (_applyingRemoteCloudState) return;
+            if (_applyingRemoteCloudState || !currentSession || currentSession.role === 'Agent') return;
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
             updateSyncIndicator('saving');
             cloudSaveTimer = setTimeout(() => {
-                if (typeof window._persistToFirestore === 'function') window._persistToFirestore();
-                else updateSyncIndicator('local');
+                if (typeof window.supabaseSaveState === 'function') window.supabaseSaveState();
+                else updateSyncIndicator('offline');
             }, 300);
         };
 
@@ -3147,27 +3093,45 @@
             return normalizeFirestoreGrid(rawAccs).filter(a => a && a.username && a.password && a.role);
         }
 
-        window.applyCloudScheduleSnapshot = function (cloudData) {
-            if (!cloudData || !cloudData.employees) return;
+
+        window.setSupabaseSession = session => {
+            currentSession = session;
+            enterAuthenticatedShell();
+            if (session.mustChangePassword) openChangePasswordModal();
+        };
+        window.clearSupabaseSession = () => {
+            currentSession = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-gate').classList.remove('hidden');
+            document.getElementById('login-password-input').value = '';
+        };
+        window.getSupabaseSession = () => currentSession;
+        window.getSupabaseEmployees = () => employees;
+        window.getSupabaseScheduleState = () => ({ dailySupervisors, hourlyRequiredTargets, wfmConfig, auditLogs, notifications });
+        window.updateSupabaseSyncIndicator = updateSyncIndicator;
+
+        window.applySupabaseState = function (payload) {
             _applyingRemoteCloudState = true;
             try {
-                employees = normalizeEmployeesFromCloud(cloudData.employees);
-                if (cloudData.dailySupervisors) dailySupervisors = normalizeDayMapArrays(cloudData.dailySupervisors, 24);
-                if (cloudData.hourlyRequiredTargets) hourlyRequiredTargets = normalizeDayMapArrays(cloudData.hourlyRequiredTargets, 24);
-                if (Array.isArray(cloudData.leaveRequests)) { leaveRequests = cloudData.leaveRequests; saveLeaveRequests(); }
-                if (Array.isArray(cloudData.auditLogs)) { auditLogs = cloudData.auditLogs; try { localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(auditLogs)); } catch (e) {} }
-                if (Array.isArray(cloudData.notifications)) { notifications = cloudData.notifications; try { localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(notifications)); } catch (e) {} }
-                if (cloudData.wfmConfig && typeof cloudData.wfmConfig === 'object') wfmConfig = { ...wfmConfig, ...cloudData.wfmConfig };
-                const normalizedAccs = normalizeAccountsFromCloud(cloudData.accounts);
-                if (normalizedAccs.length > 0) {
-                    accounts = normalizedAccs;
-                    try { localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts)); } catch (e) {}
-                    if (!document.getElementById('users-modal').classList.contains('hidden')) renderAccountsList();
+                if (Array.isArray(payload.employees)) employees = normalizeEmployeesFromCloud(payload.employees);
+                if (payload.schedule) {
+                    dailySupervisors = normalizeDayMapArrays(payload.schedule.daily_supervisors || {}, 24);
+                    hourlyRequiredTargets = normalizeDayMapArrays(payload.schedule.hourly_required_targets || {}, 24);
+                    if (payload.schedule.wfm_config && typeof payload.schedule.wfm_config === 'object') wfmConfig = { ...wfmConfig, ...payload.schedule.wfm_config };
+                    if (Array.isArray(payload.schedule.audit_logs)) auditLogs = payload.schedule.audit_logs;
+                    if (Array.isArray(payload.schedule.notifications)) notifications = payload.schedule.notifications;
                 }
-                saveToLocalStorage();
+                leaveRequests = Array.isArray(payload.leaveRequests) ? payload.leaveRequests : [];
+                accounts = Array.isArray(payload.profiles) ? payload.profiles.map(p => ({username:p.email,employeeName:p.full_name || p.email,role:p.role,employeeId:p.employee_id})) : [];
                 syncTargetInputsFromState();
                 updateFilterCountLabel();
-                if (currentSession) { renderDayTabs(); renderActiveView(); }
+                if (currentSession) {
+                    populateModalSelects();
+                    updatePendingLeavesBadge();
+                    updateNotifBadge();
+                    renderDayTabs();
+                    renderActiveView();
+                }
                 updateSyncIndicator('saved');
             } finally {
                 _applyingRemoteCloudState = false;
@@ -3187,119 +3151,230 @@
 
         window.onload = function () {
             applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'ocean');
-            loadAccounts();
-            loadLeaveRequests();
+            accounts = [];
+            leaveRequests = [];
             try {
-                const aud = JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || '[]');
-                if (Array.isArray(aud)) auditLogs = aud;
-                const ntf = JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY) || '[]');
-                if (Array.isArray(ntf)) notifications = ntf;
                 const snp = JSON.parse(localStorage.getItem(SNAPSHOTS_STORAGE_KEY) || '[]');
                 if (Array.isArray(snp)) scheduleSnapshots = snp;
             } catch (e) {}
-
             populateModalSelects();
-            if (!loadFromLocalStorage()) initAllSchedules();
-
-            try {
-                const rawSession = sessionStorage.getItem(SESSION_STORAGE_KEY);
-                if (rawSession) {
-                    const parsedSession = JSON.parse(rawSession);
-                    if (parsedSession && parsedSession.username && parsedSession.role) currentSession = parsedSession;
-                }
-            } catch (e) {}
-
-            if (currentSession) {
-                enterAuthenticatedShell();
-            } else {
-                document.getElementById('login-gate').classList.remove('hidden');
-                document.getElementById('app-shell').classList.add('hidden');
-            }
-
+            initAllSchedules();
+            currentSession = null;
+            try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+            document.getElementById('login-gate').classList.remove('hidden');
+            document.getElementById('app-shell').classList.add('hidden');
             if (window.lucide) lucide.createIcons();
-            updateSyncIndicator('local');
+            updateSyncIndicator('offline');
         };
     </script>
 
     <!-- FIREBASE CLOUD FIRESTORE REAL-TIME SYNC -->
+    <!-- SUPABASE AUTHENTICATION AND DATABASE -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-analytics.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBgaUtOBOMGC81NrSAyCInzHUVU3v4IxsU",
-            authDomain: "shift-scheduler-4776e.firebaseapp.com",
-            projectId: "shift-scheduler-4776e",
-            storageBucket: "shift-scheduler-4776e.firebasestorage.app",
-            messagingSenderId: "737842387988",
-            appId: "1:737842387988:web:800de8ef670ff30ce51b01",
-            measurementId: "G-NPWHG8WV63"
+        const SUPABASE_URL = "https://uvijhjprsfllubpyizst.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rg7h3-3KERjQXR8u_pB4yQ_CuvhWKh8";
+        const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        window.supabaseClient = supabase;
+
+        let activeUserId = null;
+        let bootstrapInProgress = false;
+
+        function showLoginError(message) {
+            const box = document.getElementById("login-error-box");
+            const label = document.getElementById("login-error-text");
+            if (label) label.textContent = message;
+            if (box) box.classList.remove("hidden");
+        }
+
+        async function loadUserData(profile) {
+            const employeeResult = await supabase
+                .from("employees")
+                .select("id,employee_data")
+                .order("id", { ascending: true });
+            if (employeeResult.error) throw employeeResult.error;
+
+            const employees = (employeeResult.data || []).map(row => ({
+                ...(row.employee_data || {}),
+                id: row.id
+            }));
+
+            let schedule = null;
+            if (profile.role === "Supervisor" || profile.role === "Team Leader") {
+                const scheduleResult = await supabase
+                    .from("schedule_state")
+                    .select("daily_supervisors,hourly_required_targets,wfm_config,audit_logs,notifications")
+                    .eq("id", 1)
+                    .maybeSingle();
+                if (scheduleResult.error) throw scheduleResult.error;
+                schedule = scheduleResult.data;
+            }
+
+            const leaveResult = await supabase
+                .from("leave_requests")
+                .select("request_id,request_data")
+                .order("created_at", { ascending: false });
+            if (leaveResult.error) throw leaveResult.error;
+            const leaveRequests = (leaveResult.data || []).map(row => ({
+                ...(row.request_data || {}),
+                id: row.request_id
+            }));
+
+            let profiles = [];
+            if (profile.role === "Supervisor") {
+                const profileResult = await supabase
+                    .from("profiles")
+                    .select("id,email,full_name,role,employee_id,must_change_password")
+                    .order("email", { ascending: true });
+                if (profileResult.error) throw profileResult.error;
+                profiles = profileResult.data || [];
+            }
+
+            window.applySupabaseState({ employees, schedule, leaveRequests, profiles });
+            return employees;
+        }
+
+        async function finishLogin(session) {
+            if (!session?.user || bootstrapInProgress) return;
+            bootstrapInProgress = true;
+            try {
+                const profileResult = await supabase
+                    .from("profiles")
+                    .select("id,email,full_name,role,employee_id,must_change_password")
+                    .eq("id", session.user.id)
+                    .maybeSingle();
+                if (profileResult.error) throw profileResult.error;
+                const profile = profileResult.data;
+                if (!profile || !profile.employee_id) {
+                    await supabase.auth.signOut();
+                    throw new Error("هذا الحساب غير مرتبط بموظف في النظام. يرجى مراجعة المشرف.");
+                }
+                if (!["Supervisor", "Team Leader", "Agent"].includes(profile.role)) {
+                    await supabase.auth.signOut();
+                    throw new Error("صلاحية هذا الحساب غير معتمدة.");
+                }
+
+                const employees = await loadUserData(profile);
+                const ownEmployee = employees.find(e => Number(e.id) === Number(profile.employee_id));
+                if (!ownEmployee) {
+                    await supabase.auth.signOut();
+                    throw new Error("تعذر العثور على سجل الموظف المرتبط بالحساب.");
+                }
+
+                window.setSupabaseSession({
+                    userId: profile.id,
+                    username: profile.email,
+                    role: profile.role,
+                    employeeName: profile.full_name || ownEmployee.name || profile.email,
+                    employeeId: Number(profile.employee_id),
+                    mustChangePassword: !!profile.must_change_password,
+                    loggedInAt: new Date().toISOString()
+                });
+                activeUserId = profile.id;
+                document.getElementById("login-error-box")?.classList.add("hidden");
+                document.getElementById("login-password-input").value = "";
+            } catch (error) {
+                console.error("Supabase sign-in/bootstrap error:", error);
+                showLoginError(error.message || "حدث خطأ أثناء تحميل بيانات الحساب.");
+            } finally {
+                bootstrapInProgress = false;
+            }
+        }
+
+        window.supabaseLogin = async (email, password) => {
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) return { ok: false, message: "البريد الإلكتروني أو كلمة المرور غير صحيحة." };
+            await finishLogin(data.session);
+            return { ok: !!activeUserId, message: activeUserId ? "" : "تعذر تحميل ملف المستخدم." };
         };
 
-        const app = initializeApp(firebaseConfig);
-        try { getAnalytics(app); } catch (_) {}
+        window.supabaseLogout = async () => {
+            await supabase.auth.signOut();
+            activeUserId = null;
+            window.clearSupabaseSession();
+        };
 
-        const db = getFirestore(app);
-        const masterDocRef = doc(db, "schedules", "master_state");
+        window.supabaseChangePassword = async (currentPassword, newPassword) => {
+            const { data: userData } = await supabase.auth.getUser();
+            const email = userData?.user?.email;
+            if (!email) return { ok: false, message: "انتهت الجلسة؛ سجّل الدخول مجدداً." };
+            const currentSession = window.getSupabaseSession();
+            if (!currentSession?.mustChangePassword) {
+                const verify = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+                if (verify.error) return { ok: false, message: "كلمة المرور الحالية غير صحيحة." };
+            }
+            const { error } = await supabase.auth.updateUser({ password: newPassword });
+            if (error) return { ok: false, message: error.message || "تعذر تحديث كلمة المرور." };
+            const rpc = await supabase.rpc("complete_password_change");
+            if (rpc.error) return { ok: false, message: "تم تحديث كلمة المرور، لكن تعذر تحديث حالة التغيير الإلزامي. أعد المحاولة أو راجع المشرف." };
+            return { ok: true };
+        };
 
-        let lastWrittenSignature = "";
-
-        function buildCurrentPayload() {
-            return {
-                employees, dailySupervisors, hourlyRequiredTargets, leaveRequests, accounts,
-                auditLogs: auditLogs.slice(0, 60),
-                notifications: notifications.slice(0, 40),
-                wfmConfig,
-                updatedAt: new Date().toISOString(),
-                updatedBy: currentSession ? currentSession.username : "system"
-            };
-        }
-
-        function makeStateSignature(src) {
-            return JSON.stringify({
-                employees: src.employees,
-                dailySupervisors: src.dailySupervisors,
-                hourlyRequiredTargets: src.hourlyRequiredTargets,
-                leaveRequests: src.leaveRequests,
-                accounts: src.accounts,
-                wfmConfig: src.wfmConfig
+        window.supabaseCreateLeaveRequest = async request => {
+            const { error } = await supabase.from("leave_requests").insert({
+                request_id: request.id,
+                request_data: request
             });
-        }
+            if (error) {
+                console.error("Leave request insert error:", error);
+                return { ok: false, message: "تعذر حفظ طلب الإجازة. تحقق من اتصالك وصلاحيات الحساب." };
+            }
+            return { ok: true };
+        };
 
-        window._persistToFirestore = async function () {
+        window.supabaseUpdateLeaveRequest = async request => {
+            const { error } = await supabase.from("leave_requests")
+                .update({ request_data: request })
+                .eq("request_id", request.id);
+            if (error) {
+                console.error("Leave request update error:", error);
+                return { ok: false, message: "تعذر تحديث الطلب في قاعدة البيانات." };
+            }
+            return { ok: true };
+        };
+
+        window.supabaseSaveState = async () => {
+            const session = window.getSupabaseSession();
+            if (!session || !["Supervisor", "Team Leader"].includes(session.role)) return;
             try {
-                const payload = buildCurrentPayload();
-                lastWrittenSignature = makeStateSignature(payload);
-                await setDoc(masterDocRef, payload, { merge: false });
-                updateSyncIndicator("saved");
-            } catch (err) {
-                console.error("Firestore write error:", err);
-                updateSyncIndicator("offline");
-                if (err && err.code === "permission-denied") {
-                    showToast("خطأ صلاحيات في Firestore: راجع تبويب Rules في Firebase Console.", "warning");
-                }
+                const employees = window.getSupabaseEmployees();
+                const employeeRows = employees.map(employee => {
+                    const { id, ...employeeData } = employee;
+                    return { id: Number(id), employee_data: employeeData };
+                });
+                const employeeSave = await supabase.from("employees")
+                    .upsert(employeeRows, { onConflict: "id" });
+                if (employeeSave.error) throw employeeSave.error;
+
+                const state = window.getSupabaseScheduleState();
+                const scheduleSave = await supabase.from("schedule_state").upsert({
+                    id: 1,
+                    daily_supervisors: state.dailySupervisors,
+                    hourly_required_targets: state.hourlyRequiredTargets,
+                    wfm_config: state.wfmConfig,
+                    audit_logs: state.auditLogs.slice(0, 60),
+                    notifications: state.notifications.slice(0, 40),
+                    updated_at: new Date().toISOString()
+                }, { onConflict: "id" });
+                if (scheduleSave.error) throw scheduleSave.error;
+                document.getElementById("sync-text").textContent = "محفوظ في Supabase";
+                window.updateSupabaseSyncIndicator("saved");
+            } catch (error) {
+                console.error("Supabase save error:", error);
+                window.updateSupabaseSyncIndicator("offline");
+                if (error.code === "42501") showLoginError("رفضت قاعدة البيانات الحفظ بسبب الصلاحيات (RLS).");
             }
         };
 
-        onSnapshot(masterDocRef, async (snap) => {
-            if (!snap.exists()) {
-                const initialPayload = buildCurrentPayload();
-                lastWrittenSignature = makeStateSignature(initialPayload);
-                try {
-                    await setDoc(masterDocRef, initialPayload);
-                    updateSyncIndicator("saved");
-                } catch (e) {}
+        window.addEventListener("load", async () => {
+            const { data, error } = await supabase.auth.getSession();
+            if (error) {
+                console.error("Supabase session restore error:", error);
                 return;
             }
-            const data = snap.data();
-            const incomingSig = makeStateSignature(data);
-            if (incomingSig === lastWrittenSignature) { updateSyncIndicator("saved"); return; }
-            lastWrittenSignature = incomingSig;
-            if (typeof window.applyCloudScheduleSnapshot === "function") window.applyCloudScheduleSnapshot(data);
-        }, () => {
-            updateSyncIndicator("offline");
-        });
+            if (data.session) await finishLogin(data.session);
+        }, { once: true });
     </script>
 </body>
 </html>

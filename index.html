@@ -1354,7 +1354,13 @@
             document.getElementById('password-modal').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
         }
-        function closeChangePasswordModal() { document.getElementById('password-modal').classList.add('hidden'); }
+        function closeChangePasswordModal() {
+            if (currentSession && currentSession.mustChangePassword) {
+                showToast('يجب تغيير كلمة المرور قبل استخدام النظام.', 'warning');
+                return;
+            }
+            document.getElementById('password-modal').classList.add('hidden');
+        }
 
         async function submitChangePassword() {
             if (!currentSession || !window.supabaseChangePassword) return;
